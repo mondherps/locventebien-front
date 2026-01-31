@@ -1,0 +1,93 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { login } from '@/service/authService'
+
+const email = ref('')
+const password = ref('')
+const loading = ref(false)
+const error = ref('')
+const router = useRouter()
+
+async function handleLogin() {
+  error.value = ''
+  loading.value = true
+
+  try {
+    await login(email.value, password.value)
+    router.push('/dashboard')
+  } catch (e) {
+    error.value = 'Email ou mot de passe incorrect'
+  } finally {
+    loading.value = false
+  }
+}
+</script>
+
+<template>
+  <div class="min-h-screen flex">
+    <!-- Image plein écran -->
+    <div
+      class="hidden lg:flex w-1/2 relative bg-cover bg-center"
+      style="background-image: url('https://images.unsplash.com/photo-1505691938895-1758d7feb511')"
+    >
+      <div class="absolute inset-0 bg-black/40"></div>
+      <div class="relative z-10 flex items-end p-12 text-white">
+        <h2 class="text-3xl font-semibold leading-snug max-w-md">
+          Trouvez des logements uniques<br />
+          et vivez comme un local.
+        </h2>
+      </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="flex flex-1 items-center justify-center px-6">
+      <v-card elevation="0" class="w-full max-w-md rounded-2xl p-8 shadow-xl">
+        <h1 class="text-2xl font-semibold mb-2">Bienvenue 👋</h1>
+        <p class="text-gray-500 mb-6">Connectez-vous pour continuer</p>
+
+        <form @submit.prevent="handleLogin" class="space-y-4">
+          <v-text-field
+            v-model="email"
+            label="Adresse email"
+            type="email"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+            required
+          />
+
+          <v-text-field
+            v-model="password"
+            label="Mot de passe"
+            type="password"
+            variant="outlined"
+            density="comfortable"
+            hide-details
+            required
+          />
+
+          <p v-if="error" class="text-sm text-red-500">
+            {{ error }}
+          </p>
+
+          <v-btn
+            type="submit"
+            color="primary"
+            size="large"
+            block
+            :loading="loading"
+            class="mt-2 rounded-xl"
+          >
+            Se connecter
+          </v-btn>
+        </form>
+
+        <div class="mt-6 text-center text-sm text-gray-500">
+          Pas encore de compte ?
+          <span class="text-primary cursor-pointer hover:underline"> S’inscrire </span>
+        </div>
+      </v-card>
+    </div>
+  </div>
+</template>

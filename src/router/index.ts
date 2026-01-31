@@ -1,0 +1,28 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import DefaultLayout from '@/layouts/DefaultLayout.vue'
+
+import HomeView from '@/views/HomeView.vue'
+import LoginView from '@/views/LoginView.vue'
+import DashboardView from '@/views/DashboardView.vue'
+import CreateListingView from '@/views/host/CreateListingView.vue'
+
+const routes = [
+  {
+    path: '/',
+    component: DefaultLayout,
+    children: [
+      { path: '', component: HomeView },
+      { path: 'login', component: LoginView },
+      { path: 'dashboard', component: DashboardView },
+      // ✅ UC-21 — CRÉER UNE ANNONCE
+      { path: 'host/listings/new', component: CreateListingView },
+    ],
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+export default router
