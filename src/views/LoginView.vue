@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { login } from '@/service/authService'
 
 const email = ref('')
@@ -8,6 +8,16 @@ const password = ref('')
 const loading = ref(false)
 const error = ref('')
 const router = useRouter()
+const route = useRoute()
+
+// Page demandée avant la redirection vers /login (chemins internes uniquement)
+function redirectTarget(): string {
+  const redirect = route.query.redirect
+  if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+    return redirect
+  }
+  return '/dashboard'
+}
 
 async function handleLogin() {
   error.value = ''
@@ -15,8 +25,8 @@ async function handleLogin() {
 
   try {
     await login(email.value, password.value)
-    router.push('/dashboard')
-  } catch (e) {
+    router.push(redirectTarget())
+  } catch {
     error.value = 'Email ou mot de passe incorrect'
   } finally {
     loading.value = false

@@ -34,3 +34,8 @@ coverage
 
 # Vitest
 __screenshots__/
+
+# Variables d'environnement (seul .env.example est versionné)
+.env
+.env.*
+!.env.example

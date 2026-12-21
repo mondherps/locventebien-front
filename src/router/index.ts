@@ -6,6 +6,7 @@ import LoginView from '@/views/LoginView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 //import CreateListingView from '@/views/host/CreateListingView.vue'
 import CreateListingFlowView from '@/views/host/CreateListingFlow.vue'
+import { isAuthenticated } from '@/service/authService'
 
 const routes = [
   {
@@ -14,9 +15,13 @@ const routes = [
     children: [
       { path: '', component: HomeView },
       { path: 'login', component: LoginView },
-      { path: 'dashboard', component: DashboardView },
+      { path: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
       // ✅ UC-21 — CRÉER UNE ANNONCE
-      { path: 'host/listings/new', component: CreateListingFlowView },
+      {
+        path: 'host/listings/new',
+        component: CreateListingFlowView,
+        meta: { requiresAuth: true },
+      },
     ],
   },
 ]
@@ -24,6 +29,17 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+})
+
+// Pages réservées aux utilisateurs connectés : dashboard et toutes les pages /host.
+// Sans token, on redirige vers /login en gardant la page demandée pour y revenir.
+router.beforeEach((to) => {
+  const requiresAuth =
+    to.matched.some((record) => record.meta.requiresAuth) || to.path.startsWith('/host')
+
+  if (requiresAuth && !isAuthenticated()) {
+    return { path: '/login', query: { redirect: to.fullPath } }
+  }
 })
 
 export default router
