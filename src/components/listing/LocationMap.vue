@@ -30,7 +30,7 @@ onMounted(() => {
   marker.value = L.marker([props.lat, props.lng], { draggable: true }).addTo(map.value);
 
   // Émettre la position quand on déplace le marqueur
-  marker.value.on('dragend', (e: any) => {
+  marker.value.on('dragend', () => {
     const { lat, lng } = marker.value!.getLatLng();
     console.log('Marker dragged to:', lat, lng);
     emit('update:position', lat, lng);

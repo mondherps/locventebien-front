@@ -14,11 +14,13 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: any): void
+  (e: 'update:modelValue', value: typeof props.modelValue): void
   (e: 'valid', value: boolean): void
 }>()
 
-function updateField(key: keyof typeof props.modelValue, value: any) {
+type PricingModel = typeof props.modelValue
+
+function updateField<K extends keyof PricingModel>(key: K, value: PricingModel[K]) {
   emit('update:modelValue', {
     ...props.modelValue,
     [key]: value,

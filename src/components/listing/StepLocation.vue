@@ -18,7 +18,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: any): void
+  (e: 'update:modelValue', value: typeof props.modelValue): void
   (e: 'valid', value: boolean): void
 }>()
 
@@ -188,7 +188,7 @@ const countries = [
       <label class="block text-sm font-medium mb-2" for="countryCode">Pays/région</label>
       <select
         id="countryCode"
-        v-model="props.modelValue.countryCode"
+        :value="props.modelValue.countryCode"
         @change="updateField('countryCode', ($event.target as HTMLSelectElement).value)"
         class="w-full border rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
       >

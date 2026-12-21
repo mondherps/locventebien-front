@@ -18,12 +18,25 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: any): void
+  (e: 'update:modelValue', value: typeof props.modelValue): void
   (e: 'valid', value: boolean): void
 }>()
 
+// Réponse de POST /api/geocode (GeocodeResponse côté backend)
+interface GeocodeResult {
+  lat?: number
+  lng?: number
+  fullAddress?: string
+  address?: string
+  city?: string
+  state?: string
+  postalCode?: string
+  country?: string
+  countryCode?: string
+}
+
 const searchQuery = ref('')
-const suggestions = ref<any[]>([])
+const suggestions = ref<GeocodeResult[]>([])
 const showSuggestions = ref(false)
 const isSearching = ref(false)
 
@@ -90,7 +103,7 @@ async function onMapPositionUpdate(lat: number, lng: number) {
 }
 
 // Recherche avec autocomplete
-let searchTimeout: any = null
+let searchTimeout: ReturnType<typeof setTimeout> | undefined
 watch(searchQuery, async (query) => {
   if (!query || query.length < 3) {
     suggestions.value = []
@@ -102,7 +115,7 @@ watch(searchQuery, async (query) => {
   searchTimeout = setTimeout(async () => {
     isSearching.value = true
     try {
-      const { data } = await api.post('/api/geocode', { address: query })
+      const { data } = await api.post<GeocodeResult>('/api/geocode', { address: query })
       if (data) {
         console.log('Données reçues:', data) // Debug
         suggestions.value = [data]
@@ -117,7 +130,7 @@ watch(searchQuery, async (query) => {
   }, 300)
 })
 
-function selectAddress(suggestion: any) {
+function selectAddress(suggestion: GeocodeResult) {
   console.log('Adresse sélectionnée:', suggestion) // Debug
   
   // Afficher l'adresse complète dans le champ de recherche

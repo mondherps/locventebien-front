@@ -16,7 +16,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: any): void
+  (e: 'update:modelValue', value: typeof props.modelValue): void
   (e: 'valid', value: boolean): void
 }>()
 
@@ -59,7 +59,7 @@ async function reverseGeocode(latitude: number, longitude: number) {
       lat.value = data.lat
       lng.value = data.lng
     }
-  } catch (e) {
+  } catch {
     // Erreur silencieuse
   }
 }
@@ -113,7 +113,7 @@ const focus = {
     <div class="relative mt-2">
       <select
         id="countryCode"
-        v-model="props.modelValue.countryCode"
+        :value="props.modelValue.countryCode"
         @change="updateField('countryCode', ($event.target as HTMLSelectElement).value)"
         @focus="focus.countryCode.value = true"
         @blur="focus.countryCode.value = false"

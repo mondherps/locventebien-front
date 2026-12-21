@@ -9,7 +9,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'update:modelValue', value: any): void
+  (e: 'update:modelValue', value: typeof props.modelValue): void
   (e: 'valid', value: boolean): void
 }>()
 
