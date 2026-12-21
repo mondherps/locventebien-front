@@ -5,7 +5,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, defineProps, defineEmits } from 'vue';
+import { shallowRef, watch, onMounted } from 'vue';
 import L from 'leaflet';
 
 const props = defineProps<{
@@ -16,8 +16,8 @@ const emit = defineEmits<{
   (e: 'update:position', lat: number, lng: number): void;
 }>();
 
-const map = ref<L.Map | null>(null);
-const marker = ref<L.Marker | null>(null);
+const map = shallowRef<L.Map | null>(null);
+const marker = shallowRef<L.Marker | null>(null);
 const mapId = `map-${Math.random().toString(36).substr(2, 9)}`; // ID unique
 
 onMounted(() => {
@@ -47,7 +47,7 @@ onMounted(() => {
   });
 });
 
-watch(() => [props.lat, props.lng], ([newLat, newLng]) => {
+watch(() => [props.lat, props.lng] as const, ([newLat, newLng]) => {
   if (marker.value) {
     marker.value.setLatLng([newLat, newLng]);
     map.value?.setView([newLat, newLng], map.value.getZoom());

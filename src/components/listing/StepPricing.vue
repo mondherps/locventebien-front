@@ -210,6 +210,7 @@ function onDayTouchMove(event: TouchEvent) {
   if (!isDragging.value) return
   event.preventDefault()
   const touch = event.touches[0]
+  if (!touch) return
   const element = document.elementFromPoint(touch.clientX, touch.clientY)
   if (element && element.hasAttribute('data-date')) {
     dragEnd.value = element.getAttribute('data-date')!

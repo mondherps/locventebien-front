@@ -48,10 +48,10 @@ function onMapPositionUpdate(newLat: number, newLng: number) {
   reverseGeocode(newLat, newLng)
 }
 
-async function reverseGeocode(lat: number, lng: number) {
+async function reverseGeocode(latitude: number, longitude: number) {
   try {
     const url = '/api/geocode'
-    const { data } = await api.post(url, { lat, lng })
+    const { data } = await api.post(url, { lat: latitude, lng: longitude })
     if (data) {
       updateField('country', data.country || '')
       updateField('city', data.city || '')
@@ -114,7 +114,7 @@ const focus = {
       <select
         id="countryCode"
         v-model="props.modelValue.countryCode"
-        @change="updateField('countryCode', $event.target.value)"
+        @change="updateField('countryCode', ($event.target as HTMLSelectElement).value)"
         @focus="focus.countryCode.value = true"
         @blur="focus.countryCode.value = false"
         class="w-full border-b py-2 text-base focus:outline-none _gpdrj5m peer placeholder-transparent"

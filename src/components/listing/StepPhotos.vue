@@ -37,6 +37,7 @@ async function onFileSelected(event: Event) {
 
     for (let i = 0; i < maxToUpload; i++) {
       const file = files[i]
+      if (!file) continue
 
       try {
         const url = await uploadListingPhoto(file)
