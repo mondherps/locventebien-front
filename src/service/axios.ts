@@ -33,12 +33,21 @@ api.interceptors.response.use(
   (error: AxiosError) => {
     if (error.response?.status === 401) {
       // Token expiré / invalide
+      console.log('Token expiré ou invalide, redirection vers login')
       localStorage.removeItem('token')
+      localStorage.removeItem('user')
 
       // Évite boucle infinie
       if (window.location.pathname !== '/login') {
+        alert('Votre session a expiré. Veuillez vous reconnecter.')
         window.location.href = '/login'
       }
+    }
+
+    // 403 = authentifié mais non autorisé
+    // On ne déconnecte PAS l'utilisateur ici.
+    if (error.response?.status === 403) {
+      console.log('Accès refusé (403) : droits insuffisants pour cette action')
     }
 
     return Promise.reject(error)

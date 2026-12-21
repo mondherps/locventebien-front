@@ -4,7 +4,8 @@ import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import HomeView from '@/views/HomeView.vue'
 import LoginView from '@/views/LoginView.vue'
 import DashboardView from '@/views/DashboardView.vue'
-import CreateListingView from '@/views/host/CreateListingView.vue'
+//import CreateListingView from '@/views/host/CreateListingView.vue'
+import CreateListingFlowView from '@/views/host/CreateListingFlow.vue'
 
 const routes = [
   {
@@ -15,7 +16,7 @@ const routes = [
       { path: 'login', component: LoginView },
       { path: 'dashboard', component: DashboardView },
       // ✅ UC-21 — CRÉER UNE ANNONCE
-      { path: 'host/listings/new', component: CreateListingView },
+      { path: 'host/listings/new', component: CreateListingFlowView },
     ],
   },
 ]
