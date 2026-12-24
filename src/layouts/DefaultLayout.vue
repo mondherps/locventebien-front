@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <Navbar />
+    <AppNavbar />
 
     <v-main class="bg-gray-50 min-h-screen">
       <v-container fluid class="px-0">
@@ -8,11 +8,11 @@
       </v-container>
     </v-main>
 
-    <Footer />
+    <AppFooter />
   </v-app>
 </template>
 
 <script setup lang="ts">
-import Navbar from '@/components/layout/Navbar.vue'
-import Footer from '@/components/layout/Footer.vue'
+import AppNavbar from '@/components/layout/AppNavbar.vue'
+import AppFooter from '@/components/layout/AppFooter.vue'
 </script>
