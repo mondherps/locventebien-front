@@ -1,4 +1,6 @@
+import { isAxiosError } from 'axios'
 import api from './axios'
+import { ImageDecodeError, UnsupportedImageTypeError } from '@/utils/resizeImage'
 
 export interface CreateListingData {
   title: string
@@ -45,6 +47,17 @@ export interface ListingSummary {
   createdAt: string
 }
 
+export interface UploadImageResponse {
+  url: string
+}
+
+export interface ApiErrorResponse {
+  status: number
+  error: string
+  message: string
+  path: string
+}
+
 export function createListing(data: CreateListingData) {
   return api.post<CreateListingResponse>('/api/listings', data)
 }
@@ -54,15 +67,39 @@ export async function getMyListings(): Promise<ListingSummary[]> {
   return response.data
 }
 
-export async function uploadListingPhoto(file: File): Promise<string> {
+export async function uploadListingPhoto(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<string> {
   const formData = new FormData()
   formData.append('file', file)
 
-  const response = await api.post<{ url: string }>('/api/uploads/images', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
+  const response = await api.post<UploadImageResponse>('/api/uploads/images', formData, {
+    // Annule le 'application/json' de l'instance : le navigateur pose le multipart et sa boundary
+    headers: { 'Content-Type': undefined },
+    onUploadProgress: (event) => {
+      if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100))
     },
   })
 
   return response.data.url
+}
+
+const NOT_AN_IMAGE_MESSAGE = "Ce fichier n'est pas une image acceptée (JPEG, PNG ou WebP)."
+
+export function uploadErrorMessage(error: unknown): string {
+  if (error instanceof ImageDecodeError) {
+    return 'Format non pris en charge par ce navigateur (HEIC ?). Exportez la photo en JPEG.'
+  }
+  if (error instanceof UnsupportedImageTypeError) return NOT_AN_IMAGE_MESSAGE
+
+  if (isAxiosError<Partial<ApiErrorResponse>>(error)) {
+    if (!error.response) {
+      return 'Envoi impossible. Vérifiez votre connexion et réessayez (le serveur peut mettre jusqu\'à une minute à démarrer).'
+    }
+    if (error.response.status === 400) return error.response.data?.message || NOT_AN_IMAGE_MESSAGE
+    if (error.response.status === 413) return 'Photo trop lourde (10 Mo maximum).'
+  }
+
+  return "La photo n'a pas pu être envoyée. Réessayez."
 }
