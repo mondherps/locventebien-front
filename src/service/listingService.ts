@@ -77,6 +77,8 @@ export async function uploadListingPhoto(
   const response = await api.post<UploadImageResponse>('/api/uploads/images', formData, {
     // Annule le 'application/json' de l'instance : le navigateur pose le multipart et sa boundary
     headers: { 'Content-Type': undefined },
+    // Plus long que le délai global : envoi d'une photo sur une connexion lente
+    timeout: 300_000,
     onUploadProgress: (event) => {
       if (event.total) onProgress?.(Math.round((event.loaded / event.total) * 100))
     },
@@ -95,7 +97,7 @@ export function uploadErrorMessage(error: unknown): string {
 
   if (isAxiosError<Partial<ApiErrorResponse>>(error)) {
     if (!error.response) {
-      return 'Envoi impossible. Vérifiez votre connexion et réessayez (le serveur peut mettre jusqu\'à une minute à démarrer).'
+      return 'Envoi impossible. Vérifiez votre connexion et réessayez (le serveur peut mettre jusqu\'à deux minutes à démarrer).'
     }
     if (error.response.status === 400) return error.response.data?.message || NOT_AN_IMAGE_MESSAGE
     if (error.response.status === 413) return 'Photo trop lourde (10 Mo maximum).'
