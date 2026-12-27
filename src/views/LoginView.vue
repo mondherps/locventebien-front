@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { login } from '@/service/authService'
+import { login, loginErrorMessage } from '@/service/authService'
 
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
 const error = ref('')
+const slowServer = ref(false)
+let slowServerTimer: ReturnType<typeof setTimeout> | undefined
 const router = useRouter()
 const route = useRoute()
 
@@ -22,16 +24,23 @@ function redirectTarget(): string {
 async function handleLogin() {
   error.value = ''
   loading.value = true
+  slowServerTimer = setTimeout(() => {
+    slowServer.value = true
+  }, 3000)
 
   try {
     await login(email.value, password.value)
     router.push(redirectTarget())
-  } catch {
-    error.value = 'Email ou mot de passe incorrect'
+  } catch (err) {
+    error.value = loginErrorMessage(err)
   } finally {
+    clearTimeout(slowServerTimer)
+    slowServer.value = false
     loading.value = false
   }
 }
+
+onBeforeUnmount(() => clearTimeout(slowServerTimer))
 </script>
 
 <template>
@@ -64,6 +73,7 @@ async function handleLogin() {
             variant="outlined"
             density="comfortable"
             hide-details
+            :disabled="loading"
             required
           />
 
@@ -74,12 +84,17 @@ async function handleLogin() {
             variant="outlined"
             density="comfortable"
             hide-details
+            :disabled="loading"
             required
           />
 
-          <p v-if="error" class="text-sm text-red-500">
+          <v-alert v-if="slowServer" type="info" variant="tonal" density="compact" class="text-sm">
+            Réveil du serveur, cela peut prendre jusqu'à 2 minutes…
+          </v-alert>
+
+          <v-alert v-else-if="error" type="error" variant="tonal" density="compact" class="text-sm">
             {{ error }}
-          </p>
+          </v-alert>
 
           <v-btn
             type="submit"
@@ -87,9 +102,10 @@ async function handleLogin() {
             size="large"
             block
             :loading="loading"
+            :disabled="loading"
             class="mt-2 rounded-xl"
           >
-            Se connecter
+            {{ error ? 'Réessayer' : 'Se connecter' }}
           </v-btn>
         </form>
 

@@ -12,3 +12,6 @@ if (!apiUrl) {
 }
 
 export const API_URL: string = apiUrl.replace(/\/+$/, '')
+
+/** Délai maximal d'une requête API : laisse le temps au serveur de se réveiller. */
+export const API_TIMEOUT_MS = 240_000
