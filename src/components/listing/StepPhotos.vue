@@ -34,7 +34,7 @@ function triggerFileInput() {
   fileInput.value?.click()
 }
 
-// Ajout photo par photo : les envois réussis sont conservés même si on quitte l'étape
+// Ajout photo par photo ; « Suivant » reste bloqué tant qu'un envoi est en cours (voir isValid)
 function addPhoto(url: string) {
   emit('update:modelValue', {
     ...props.modelValue,
@@ -71,7 +71,8 @@ function removePhoto(index: number) {
 }
 
 // Vérifier que au moins 1 photo est présente
-const isValid = computed(() => props.modelValue.photos.length > 0)
+// Bloqué pendant un envoi : quitter l'étape démonte ce composant et ferait perdre les photos encore en cours
+const isValid = computed(() => props.modelValue.photos.length > 0 && !isUploading.value)
 
 watch(isValid, (val) => emit('valid', val), { immediate: true })
 </script>
