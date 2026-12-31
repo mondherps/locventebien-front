@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import api from '@/service/axios'
 import LocationMap from './LocationMap.vue'
+import { DEFAULT_LAT, DEFAULT_LNG } from '@/utils/market'
 
 const props = defineProps<{
   modelValue: {
@@ -40,10 +41,10 @@ const suggestions = ref<GeocodeResult[]>([])
 const showSuggestions = ref(false)
 const isSearching = ref(false)
 
-// Centre par défaut : Paris
+// Centre par défaut : Tunis
 const mapCenter = ref({
-  lat: props.modelValue.lat || 48.8566,
-  lng: props.modelValue.lng || 2.3522
+  lat: props.modelValue.lat || DEFAULT_LAT,
+  lng: props.modelValue.lng || DEFAULT_LNG
 })
 
 // Gérer le clic sur la carte
@@ -146,14 +147,14 @@ function selectAddress(suggestion: GeocodeResult) {
     country: suggestion.country || '',
     countryCode: suggestion.countryCode || '',
     complement: props.modelValue.complement || '', // Garder le complément s'il existe
-    lat: suggestion.lat || 48.8566,
-    lng: suggestion.lng || 2.3522,
+    lat: suggestion.lat || DEFAULT_LAT,
+    lng: suggestion.lng || DEFAULT_LNG,
   })
 
   // Mettre à jour la carte
   mapCenter.value = {
-    lat: suggestion.lat || 48.8566,
-    lng: suggestion.lng || 2.3522
+    lat: suggestion.lat || DEFAULT_LAT,
+    lng: suggestion.lng || DEFAULT_LNG
   }
 
   showSuggestions.value = false

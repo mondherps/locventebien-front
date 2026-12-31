@@ -77,7 +77,7 @@ onMounted(async () => {
 
         <div class="bg-white p-6 rounded-xl shadow">
           <h3 class="text-sm text-gray-500">Revenus</h3>
-          <p class="text-2xl font-semibold">4 200 €</p>
+          <p class="text-2xl font-semibold">4 200 DT</p>
         </div>
       </div>
 

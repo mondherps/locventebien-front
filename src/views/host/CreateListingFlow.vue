@@ -11,6 +11,7 @@ import StepSummary from '@/components/listing/StepSummary.vue'
 import ListingStepper from '@/components/listing/ListingStepper.vue'
 import { createListing } from '@/service/listingService'
 import { useRouter } from 'vue-router'
+import { DEFAULT_CURRENCY, DEFAULT_LAT, DEFAULT_LNG } from '@/utils/market'
 
 interface ListingForm {
   title: string
@@ -56,8 +57,8 @@ const listing = ref<ListingForm>({
   address: '',
   postalCode: '',
   complement: '',
-  lat: 48.8566,
-  lng: 2.3522,
+  lat: DEFAULT_LAT,
+  lng: DEFAULT_LNG,
   photos: [],
   amenities: [],
   maxGuests: 1,
@@ -66,7 +67,7 @@ const listing = ref<ListingForm>({
   bathrooms: 0.5,
   pricePerNight: 0,
   cleaningFee: 0,
-  currency: 'EUR',
+  currency: DEFAULT_CURRENCY,
   minNights: 1,
   maxNights: 30,
   unavailableDates: [],

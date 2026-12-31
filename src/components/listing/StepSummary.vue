@@ -63,7 +63,7 @@ const getCurrencySymbol = (code: string) => {
   const symbols: Record<string, string> = {
     EUR: '€',
     USD: '$',
-    TND: 'TND',
+    TND: 'DT',
   }
   return symbols[code] || code
 }

@@ -27,7 +27,7 @@ watch(
         v-model="destination"
         type="search"
         maxlength="100"
-        placeholder="Paris, Lyon, Bordeaux…"
+        placeholder="Tunis, Sousse, Chebba…"
         class="destination w-full border-0 bg-transparent p-0 text-base font-normal text-gray-900"
       />
     </label>

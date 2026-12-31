@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import LocationMap from './LocationMap.vue'
 import api from '@/service/axios'
+import { COUNTRIES, DEFAULT_LAT, DEFAULT_LNG } from '@/utils/market'
 
 const props = defineProps<{
   modelValue: {
@@ -37,8 +38,8 @@ const isValid = computed(() => {
 
 watch(isValid, (val) => emit('valid', val), { immediate: true })
 
-const lat = ref(48.8566) // Paris par défaut
-const lng = ref(2.3522)
+const lat = ref(DEFAULT_LAT)
+const lng = ref(DEFAULT_LNG)
 let lastUpdateSource: 'form' | 'map' | null = null
 
 function onMapPositionUpdate(newLat: number, newLng: number) {
@@ -86,15 +87,6 @@ watch(
   },
 )
 
-const countries = [
-  { code: 'FR', name: 'France' },
-  { code: 'DE', name: 'Allemagne' },
-  { code: 'IT', name: 'Italie' },
-  { code: 'ES', name: 'Espagne' },
-  { code: 'US', name: 'États-Unis' },
-  // ... (compléter avec la liste complète si besoin)
-]
-
 const focus = {
   countryCode: ref(false),
   city: ref(false),
@@ -122,7 +114,7 @@ const focus = {
       >
         <option value="" disabled selected hidden></option>
         <option value="">Sélectionner un pays</option>
-        <option v-for="c in countries" :key="c.code" :value="c.code">
+        <option v-for="c in COUNTRIES" :key="c.code" :value="c.code">
           {{ c.name }} - {{ c.code }}
         </option>
       </select>
@@ -230,7 +222,7 @@ const focus = {
         class="w-full border-b py-2 text-base focus:outline-none _gpdrj5m peer placeholder-transparent"
         autocomplete="off"
         required
-        placeholder="Ex : 12 rue de Paris"
+        placeholder="Ex : 12 avenue Habib Bourguiba"
       />
       <label
         for="address"
