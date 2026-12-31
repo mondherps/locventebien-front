@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { MAX_PRICE, type BudgetCriteria } from '@/utils/search'
 
+const { t } = useI18n()
 const props = defineProps<BudgetCriteria>()
 const emit = defineEmits<{ change: [budget: BudgetCriteria] }>()
 
 // v-model.number donne '' quand le champ est vidé
 const min = ref<number | ''>(props.minPrice ?? '')
 const max = ref<number | ''>(props.maxPrice ?? '')
-const error = ref('')
+// Clé du message : le texte suit ainsi la langue choisie
+const errorKey = ref('')
 let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(
@@ -17,7 +20,7 @@ watch(
     clearTimeout(timer)
     min.value = minPrice ?? ''
     max.value = maxPrice ?? ''
-    error.value = ''
+    errorKey.value = ''
   },
 )
 
@@ -32,18 +35,18 @@ function apply() {
   const minPrice = min.value === '' ? null : Math.round(min.value)
   const maxPrice = max.value === '' ? null : Math.round(max.value)
   if ((minPrice ?? 0) < 0 || (maxPrice ?? 0) < 0) {
-    error.value = 'Le budget doit être positif.'
+    errorKey.value = 'search.budgetNegative'
     return
   }
   if ((minPrice ?? 0) > MAX_PRICE || (maxPrice ?? 0) > MAX_PRICE) {
-    error.value = 'Ce montant est trop élevé.'
+    errorKey.value = 'search.budgetTooHigh'
     return
   }
   if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
-    error.value = 'Le minimum dépasse le maximum.'
+    errorKey.value = 'search.budgetReversed'
     return
   }
-  error.value = ''
+  errorKey.value = ''
   if (minPrice !== props.minPrice || maxPrice !== props.maxPrice) {
     emit('change', { minPrice, maxPrice })
   }
@@ -54,33 +57,33 @@ onBeforeUnmount(() => clearTimeout(timer))
 
 <template>
   <fieldset class="m-0 min-w-0 border-0 p-0">
-    <legend class="mb-2 p-0 text-sm font-semibold text-gray-900">Budget par nuit, en dinars</legend>
+    <legend class="mb-2 p-0 text-sm font-semibold text-gray-900">{{ t('search.budget') }}</legend>
     <div class="flex items-center gap-3">
       <input
         v-model.number="min"
         type="number"
         min="0"
         inputmode="numeric"
-        aria-label="Prix minimum"
-        placeholder="Min"
+        :aria-label="t('search.minPrice')"
+        :placeholder="t('search.min')"
         class="price"
         @input="schedule"
         @change="apply"
       />
-      <span>à</span>
+      <span>{{ t('search.budgetTo') }}</span>
       <input
         v-model.number="max"
         type="number"
         min="0"
         inputmode="numeric"
-        aria-label="Prix maximum"
-        placeholder="Max"
+        :aria-label="t('search.maxPrice')"
+        :placeholder="t('search.max')"
         class="price"
         @input="schedule"
         @change="apply"
       />
     </div>
-    <p v-if="error" role="alert" class="m-0 mt-2 text-sm text-red-700">{{ error }}</p>
+    <p v-if="errorKey" role="alert" class="m-0 mt-2 text-sm text-red-700">{{ t(errorKey) }}</p>
   </fieldset>
 </template>
 

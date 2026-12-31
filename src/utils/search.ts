@@ -1,5 +1,7 @@
 import type { LocationQuery, LocationQueryRaw } from 'vue-router'
+import { locale, t } from '@/i18n'
 import type { PublicListingsParams } from '@/service/listingService'
+import { toFrenchCity } from '@/utils/places'
 import { addDays, today } from '@/utils/stay'
 
 /** Critères du formulaire. Une chaîne vide (ou null) signifie « pas de critère ». */
@@ -64,7 +66,8 @@ export function readSearch(query: LocationQuery): SearchCriteria {
 /** Seuls les critères remplis : sert à l'adresse de la page et à l'appel de l'API. */
 export function toSearchParams(criteria: SearchCriteria): PublicListingsParams {
   const params: PublicListingsParams = {}
-  if (criteria.city) params.city = criteria.city
+  // « سوسة » devient « Sousse » : l'adresse et le serveur gardent le nom français
+  if (criteria.city) params.city = toFrenchCity(criteria.city)
   if (criteria.from && criteria.to) {
     params.from = criteria.from
     params.to = criteria.to
@@ -80,13 +83,17 @@ export function toSearchQuery(criteria: SearchCriteria): LocationQueryRaw {
 }
 
 export function guestsLabel(guests: number): string {
-  if (guests >= MAX_GUESTS) return `${MAX_GUESTS} voyageurs et plus`
-  return guests > 1 ? `${guests} voyageurs` : '1 voyageur'
+  if (guests >= MAX_GUESTS) return t('search.guestsOrMore', { n: MAX_GUESTS })
+  return t('capacity.guests', { n: guests }, guests)
 }
 
+/** « 1 mars au 4 mars » ou « من 1 مارس إلى 4 مارس » (mois et chiffres en usage en Tunisie). */
 export function datesLabel(from: string, to: string): string {
-  if (!from || !to) return 'Toutes les dates'
+  if (!from || !to) return t('search.allDates')
   const day = (date: string) =>
-    new Date(`${date}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
-  return `${day(from)} au ${day(to)}`
+    new Date(`${date}T12:00`).toLocaleDateString(
+      locale.value === 'ar' ? 'ar-TN-u-nu-latn' : 'fr-FR',
+      { day: 'numeric', month: 'short' },
+    )
+  return t('search.dateRange', { from: day(from), to: day(to) })
 }

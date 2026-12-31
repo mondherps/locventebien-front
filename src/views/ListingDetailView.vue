@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import MessagePage from '@/components/layout/MessagePage.vue'
 import ListingAmenities from '@/components/listing/ListingAmenities.vue'
 import ListingGallery from '@/components/listing/ListingGallery.vue'
 import StayPriceCard from '@/components/listing/StayPriceCard.vue'
 import { usePublicListing } from '@/composables/usePublicListing'
-import { formatPrice } from '@/utils/formatPrice'
+import { formatNumber, formatPrice } from '@/utils/formatPrice'
+import { placeLabel } from '@/utils/places'
 import { readSearch } from '@/utils/search'
 import { computeStay } from '@/utils/stay'
 
-const TYPES: Record<string, string> = {
-  APARTMENT: 'Appartement',
-  HOUSE: 'Maison',
-  STUDIO: 'Studio',
-}
-
+const { t, te } = useI18n()
 const route = useRoute()
 const { listing, notFound, failed, slowServer, load } = usePublicListing()
 
@@ -48,23 +45,27 @@ const result = computed(() =>
 )
 
 const capacity = computed(() => {
-  // En français, le pluriel commence à 2 : « 1,5 salle de bain »
-  const count = (value: number | null | undefined, one: string, many: string) =>
-    value ? `${value.toLocaleString('fr-FR')} ${value >= 2 ? many : one}` : ''
+  const count = (key: string, value: number | null | undefined) =>
+    value ? t(`capacity.${key}`, { n: formatNumber(value) }, value) : ''
   const item = listing.value
   return [
-    count(item?.maxGuests, 'voyageur', 'voyageurs'),
-    count(item?.bedrooms, 'chambre', 'chambres'),
-    count(item?.beds, 'lit', 'lits'),
-    count(item?.bathrooms, 'salle de bain', 'salles de bain'),
+    count('guests', item?.maxGuests),
+    count('bedrooms', item?.bedrooms),
+    count('beds', item?.beds),
+    count('bathrooms', item?.bathrooms),
   ]
     .filter(Boolean)
-    .join(', ')
+    .join(t('common.listSeparator'))
 })
 
-const place = computed(() =>
-  [listing.value?.city, listing.value?.state, listing.value?.country].filter(Boolean).join(', '),
-)
+const typeAndPlace = computed(() => {
+  if (!listing.value) return ''
+  const { type, city, country } = listing.value
+  return t('listing.typeAndPlace', {
+    type: te(`types.${type}`, 'fr') ? t(`types.${type}`) : t('types.other'),
+    place: placeLabel({ city, country }),
+  })
+})
 
 const barPrice = computed(() => {
   if (!listing.value) return { amount: '', detail: '' }
@@ -73,9 +74,9 @@ const barPrice = computed(() => {
   return stay
     ? {
         amount: formatPrice(stay.total, currency),
-        detail: stay.nights > 1 ? `pour ${stay.nights} nuits` : 'pour 1 nuit',
+        detail: t('listing.forNights', { n: stay.nights }, stay.nights),
       }
-    : { amount: formatPrice(pricePerNight, currency), detail: 'par nuit' }
+    : { amount: formatPrice(pricePerNight, currency), detail: t('common.perNight') }
 })
 
 function showPriceCard() {
@@ -87,8 +88,8 @@ function showPriceCard() {
 <template>
   <MessagePage
     v-if="notFound"
-    title="Annonce introuvable"
-    message="Cette annonce n'existe pas ou n'est plus disponible."
+    :title="t('listing.notFoundTitle')"
+    :message="t('listing.notFoundMessage')"
   />
 
   <div v-else class="-my-4 min-h-screen bg-white text-gray-900">
@@ -98,7 +99,7 @@ function showPriceCard() {
     >
       <template v-if="failed">
         <v-alert type="error" variant="tonal" density="compact">
-          Impossible de charger cette annonce pour le moment.
+          {{ t('listing.failed') }}
         </v-alert>
         <v-btn
           color="primary"
@@ -107,11 +108,11 @@ function showPriceCard() {
           class="normal-case tracking-normal"
           @click="load(id)"
         >
-          Réessayer
+          {{ t('common.retry') }}
         </v-btn>
       </template>
       <template v-else>
-        <p class="sr-only" role="status">Chargement de l'annonce</p>
+        <p class="sr-only" role="status">{{ t('listing.loading') }}</p>
         <v-alert
           v-if="slowServer"
           type="info"
@@ -119,7 +120,7 @@ function showPriceCard() {
           density="compact"
           class="w-full flex-none"
         >
-          Réveil du serveur, cela peut prendre jusqu'à 2 minutes…
+          {{ t('common.slowServer') }}
         </v-alert>
         <div class="h-8 w-2/3 rounded bg-gray-200 motion-safe:animate-pulse"></div>
         <div
@@ -129,24 +130,22 @@ function showPriceCard() {
     </div>
 
     <template v-else>
-      <article
-        class="mx-auto box-border flex max-w-[1200px] flex-col pb-14 md:px-[40px] md:pt-5"
-      >
+      <article class="mx-auto box-border flex max-w-[1200px] flex-col pb-14 md:px-[40px] md:pt-5">
         <!-- Sur téléphone, les photos passent avant le titre -->
         <header class="px-[16px] pt-[12px] md:px-[0px] md:pt-[0px]">
           <router-link
             :to="backTo"
             class="inline-flex min-h-[44px] items-center font-semibold text-primary no-underline"
           >
-            Retour aux annonces
+            {{ t('listing.back') }}
           </router-link>
           <h1
             class="m-0 mt-1 break-words text-[26px] font-bold leading-tight tracking-tight md:text-[34px]"
           >
-            {{ listing.title }}
+            <bdi>{{ listing.title }}</bdi>
           </h1>
           <p class="m-0 mb-6 mt-1 text-gray-600">
-            {{ TYPES[listing.type] ?? 'Logement' }} à {{ listing.city }}, {{ listing.country }}
+            {{ typeAndPlace }}
           </p>
         </header>
         <div class="max-md:-order-1 md:mb-8">
@@ -160,22 +159,22 @@ function showPriceCard() {
             <p v-if="capacity" class="m-0 mb-7 text-lg font-semibold">{{ capacity }}</p>
 
             <section v-if="listing.description" class="detail-section">
-              <h2>Le logement</h2>
+              <h2>{{ t('listing.about') }}</h2>
               <p class="m-0 max-w-[62ch] whitespace-pre-line break-words">
-                {{ listing.description }}
+                <bdi>{{ listing.description }}</bdi>
               </p>
             </section>
 
             <section v-if="listing.amenities.length" class="detail-section">
-              <h2>Équipements</h2>
+              <h2>{{ t('listing.amenities') }}</h2>
               <ListingAmenities :key="listing.id" :amenities="listing.amenities" />
             </section>
 
             <section class="detail-section">
-              <h2>Où se trouve le logement</h2>
-              <p class="m-0">{{ place }}</p>
+              <h2>{{ t('listing.where') }}</h2>
+              <p class="m-0">{{ placeLabel(listing) }}</p>
               <p class="m-0 mt-1 text-gray-600">
-                L'adresse exacte n'est pas affichée publiquement.
+                {{ t('listing.addressHidden') }}
               </p>
             </section>
           </div>
@@ -205,7 +204,7 @@ function showPriceCard() {
           class="normal-case tracking-normal"
           @click="showPriceCard"
         >
-          Choisir les dates
+          {{ t('listing.chooseDates') }}
         </v-btn>
       </div>
     </template>

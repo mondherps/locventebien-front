@@ -5,5 +5,11 @@
 /* Police du site (les composants Vuetify en héritent, fenêtres superposées comprises) */
 .v-application,
 .v-overlay-container {
-  font-family: 'Figtree Variable', system-ui, sans-serif;
+  font-family: 'Figtree Variable', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+/* Les lettres arabes sont liées entre elles : un espacement les couperait */
+:lang(ar),
+:lang(ar) * {
+  letter-spacing: 0 !important;
 }

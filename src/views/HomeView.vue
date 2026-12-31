@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import HomeSearchBar from '@/components/home/HomeSearchBar.vue'
 import ListingGrid from '@/components/listing/ListingGrid.vue'
 import BudgetFilter from '@/components/home/BudgetFilter.vue'
 import { usePublicListings } from '@/composables/usePublicListings'
+import { cityLabel } from '@/utils/places'
 import {
   datesLabel,
   guestsLabel,
@@ -19,6 +21,7 @@ import {
 const HERO_PHOTO =
   'https://images.pexels.com/photos/13131966/pexels-photo-13131966.jpeg?auto=compress&cs=tinysrgb'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const {
@@ -39,22 +42,23 @@ const criteria = computed(() => readSearch(route.query))
 const searching = computed(() => Object.keys(toSearchParams(criteria.value)).length > 0)
 
 const heading = computed(() => {
-  if (!searching.value) return 'Dernières annonces'
+  if (!searching.value) return t('home.latest')
+  if (loading.value || failed.value) return t('search.title')
   const { city } = criteria.value
-  if (loading.value || failed.value) return 'Votre recherche'
-  if (total.value === 0) return city ? `Aucun logement à ${city}` : 'Aucun logement'
-  if (total.value === 1) return city ? `1 logement à ${city}` : '1 logement en Tunisie'
-  return city ? `${total.value} logements à ${city}` : `${total.value} logements en Tunisie`
+  const n = total.value
+  return city
+    ? t('search.resultsInCity', { n, city: cityLabel(city) }, n)
+    : t('search.results', { n }, n)
 })
 
 const summary = computed(() => {
   const { from, to, guests } = criteria.value
-  return [datesLabel(from, to), guestsLabel(guests)].join(', ')
+  return [datesLabel(from, to), guestsLabel(guests)].join(t('common.listSeparator'))
 })
 
 // Lu par les lecteurs d'écran à chaque changement
 const status = computed(() => {
-  if (loading.value) return 'Chargement des annonces'
+  if (loading.value) return t('home.loading')
   return failed.value ? '' : heading.value
 })
 
@@ -106,7 +110,7 @@ async function search(changes: Partial<SearchCriteria>) {
       <h1
         class="relative m-0 max-w-[860px] text-center text-[32px] font-bold leading-tight tracking-tight text-white sm:text-5xl"
       >
-        Trouvez votre prochain logement
+        {{ t('home.title') }}
       </h1>
       <div class="relative flex w-full justify-center">
         <HomeSearchBar :criteria="criteria" :active="false" @search="search" />
@@ -137,12 +141,12 @@ async function search(changes: Partial<SearchCriteria>) {
       <p class="sr-only" role="status">{{ status }}</p>
 
       <v-alert v-if="slowServer" type="info" variant="tonal" density="compact" class="mb-6">
-        Réveil du serveur, cela peut prendre jusqu'à 2 minutes…
+        {{ t('common.slowServer') }}
       </v-alert>
 
       <div v-if="failed" class="flex flex-col items-start gap-4">
         <v-alert type="error" variant="tonal" density="compact">
-          Impossible de charger les annonces pour le moment.
+          {{ t('home.failed') }}
         </v-alert>
         <v-btn
           color="primary"
@@ -151,17 +155,13 @@ async function search(changes: Partial<SearchCriteria>) {
           class="normal-case tracking-normal"
           @click="reload"
         >
-          Réessayer
+          {{ t('common.retry') }}
         </v-btn>
       </div>
 
       <div v-else-if="!loading && listings.length === 0" class="flex flex-col items-start gap-4">
         <p class="m-0 text-lg text-gray-900">
-          {{
-            searching
-              ? `Essayez d'autres dates, un budget plus large ou une autre ville.`
-              : 'Aucune annonce pour le moment.'
-          }}
+          {{ searching ? t('search.emptyHint') : t('home.empty') }}
         </p>
         <v-btn
           v-if="searching"
@@ -170,7 +170,7 @@ async function search(changes: Partial<SearchCriteria>) {
           rounded="pill"
           class="normal-case tracking-normal"
         >
-          Voir toutes les annonces
+          {{ t('home.seeAll') }}
         </v-btn>
       </div>
 
@@ -184,7 +184,7 @@ async function search(changes: Partial<SearchCriteria>) {
 
       <div v-if="hasMore && !loading" class="mt-10 flex flex-col items-center gap-4">
         <v-alert v-if="loadMoreFailed" type="error" variant="tonal" density="compact">
-          La suite n'a pas pu être chargée. Réessayez.
+          {{ t('home.loadMoreFailed') }}
         </v-alert>
         <v-btn
           variant="outlined"
@@ -194,7 +194,7 @@ async function search(changes: Partial<SearchCriteria>) {
           :loading="loadingMore"
           @click="loadMore"
         >
-          Voir plus
+          {{ t('home.loadMore') }}
         </v-btn>
       </div>
     </section>

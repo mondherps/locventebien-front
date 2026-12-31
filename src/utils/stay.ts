@@ -1,3 +1,4 @@
+import { t } from '@/i18n'
 import type { PublicListingDetailResponse } from '@/service/listingService'
 
 const DAY_MS = 86_400_000
@@ -33,7 +34,8 @@ export function countNights(arrival: string, departure: string): number {
 // Calcul en centimes : 0,1 + 0,2 ne fait pas exactement 0,3
 const toCents = (amount: number) => Math.round(amount * 100)
 
-const nightsLabel = (count: number) => (count > 1 ? `${count} nuits` : '1 nuit')
+/** « 1 nuit », « 3 nuits », « ليلتان » */
+export const nightsLabel = (count: number) => t('stay.nights', { n: count }, count)
 
 /** Prix d'un séjour, ou la raison pour laquelle il n'est pas possible. Dates au format AAAA-MM-JJ. */
 export function computeStay(
@@ -49,20 +51,20 @@ export function computeStay(
   arrival: string,
   departure: string,
 ): StayResult {
-  if (arrival < today()) return { error: "La date d'arrivée est déjà passée." }
+  if (arrival < today()) return { error: t('stay.arrivalPast') }
 
   const nights = countNights(arrival, departure)
-  if (Number.isNaN(nights)) return { error: 'Ces dates ne sont pas valides.' }
-  if (nights < 1) return { error: "Le départ doit être après l'arrivée." }
+  if (Number.isNaN(nights)) return { error: t('stay.invalidDates') }
+  if (nights < 1) return { error: t('stay.departureBeforeArrival') }
   if (listing.minNights && nights < listing.minNights) {
-    return { error: `Le séjour minimum est de ${nightsLabel(listing.minNights)}.` }
+    return { error: t('stay.minNights', { nights: nightsLabel(listing.minNights) }) }
   }
   if (listing.maxNights && nights > listing.maxNights) {
-    return { error: `Le séjour maximum est de ${nightsLabel(listing.maxNights)}.` }
+    return { error: t('stay.maxNights', { nights: nightsLabel(listing.maxNights) }) }
   }
 
   // Au-delà d'un an, inutile de parcourir chaque nuit d'une date mal saisie
-  if (nights > 366) return { error: 'Le séjour ne peut pas dépasser un an.' }
+  if (nights > 366) return { error: t('stay.tooLong') }
 
   const unavailable = new Set(listing.unavailableDates)
   const specialPrices = new Map(listing.specialPrices.map(({ date, price }) => [date, price]))
@@ -72,7 +74,7 @@ export function computeStay(
   for (let i = 0; i < nights; i++) {
     const night = addDays(arrival, i)
     if (unavailable.has(night)) {
-      return { error: "Le logement n'est pas disponible à ces dates." }
+      return { error: t('stay.unavailable') }
     }
     const price = specialPrices.get(night) ?? listing.pricePerNight
     if (price !== listing.pricePerNight) regularPrice = false

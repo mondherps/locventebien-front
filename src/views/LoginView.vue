@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { login, loginErrorMessage } from '@/service/authService'
+import { login, loginErrorKey } from '@/service/authService'
 
+const { t } = useI18n()
 const email = ref('')
 const password = ref('')
 const loading = ref(false)
-const error = ref('')
+const errorKey = ref('')
 const slowServer = ref(false)
 let slowServerTimer: ReturnType<typeof setTimeout> | undefined
 const router = useRouter()
@@ -22,7 +24,7 @@ function redirectTarget(): string {
 }
 
 async function handleLogin() {
-  error.value = ''
+  errorKey.value = ''
   loading.value = true
   slowServerTimer = setTimeout(() => {
     slowServer.value = true
@@ -32,7 +34,7 @@ async function handleLogin() {
     await login(email.value, password.value)
     router.push(redirectTarget())
   } catch (err) {
-    error.value = loginErrorMessage(err)
+    errorKey.value = loginErrorKey(err)
   } finally {
     clearTimeout(slowServerTimer)
     slowServer.value = false
@@ -53,8 +55,7 @@ onBeforeUnmount(() => clearTimeout(slowServerTimer))
       <div class="absolute inset-0 bg-black/40"></div>
       <div class="relative z-10 flex items-end p-12 text-white">
         <h2 class="text-3xl font-semibold leading-snug max-w-md">
-          Trouvez des logements uniques<br />
-          et vivez comme un local.
+          {{ t('login.tagline') }}
         </h2>
       </div>
     </div>
@@ -62,13 +63,13 @@ onBeforeUnmount(() => clearTimeout(slowServerTimer))
     <!-- Formulaire -->
     <div class="flex flex-1 items-center justify-center px-6">
       <v-card elevation="0" class="w-full max-w-md rounded-2xl p-8 shadow-xl">
-        <h1 class="text-2xl font-semibold mb-2">Bienvenue 👋</h1>
-        <p class="text-gray-500 mb-6">Connectez-vous pour continuer</p>
+        <h1 class="text-2xl font-semibold mb-2">{{ t('login.title') }}</h1>
+        <p class="text-gray-500 mb-6">{{ t('login.subtitle') }}</p>
 
         <form @submit.prevent="handleLogin" class="space-y-4">
           <v-text-field
             v-model="email"
-            label="Adresse email"
+            :label="t('login.email')"
             type="email"
             variant="outlined"
             density="comfortable"
@@ -79,7 +80,7 @@ onBeforeUnmount(() => clearTimeout(slowServerTimer))
 
           <v-text-field
             v-model="password"
-            label="Mot de passe"
+            :label="t('login.password')"
             type="password"
             variant="outlined"
             density="comfortable"
@@ -89,11 +90,17 @@ onBeforeUnmount(() => clearTimeout(slowServerTimer))
           />
 
           <v-alert v-if="slowServer" type="info" variant="tonal" density="compact" class="text-sm">
-            Réveil du serveur, cela peut prendre jusqu'à 2 minutes…
+            {{ t('common.slowServer') }}
           </v-alert>
 
-          <v-alert v-else-if="error" type="error" variant="tonal" density="compact" class="text-sm">
-            {{ error }}
+          <v-alert
+            v-else-if="errorKey"
+            type="error"
+            variant="tonal"
+            density="compact"
+            class="text-sm"
+          >
+            {{ t(errorKey) }}
           </v-alert>
 
           <v-btn
@@ -105,13 +112,15 @@ onBeforeUnmount(() => clearTimeout(slowServerTimer))
             :disabled="loading"
             class="mt-2 rounded-xl"
           >
-            {{ error ? 'Réessayer' : 'Se connecter' }}
+            {{ errorKey ? t('common.retry') : t('login.submit') }}
           </v-btn>
         </form>
 
         <div class="mt-6 text-center text-sm text-gray-500">
-          Pas encore de compte ?
-          <span class="text-primary cursor-pointer hover:underline"> S’inscrire </span>
+          {{ t('login.noAccount') }}
+          <span class="text-primary cursor-pointer hover:underline">
+            {{ t('login.register') }}
+          </span>
         </div>
       </v-card>
     </div>

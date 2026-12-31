@@ -1,5 +1,6 @@
 import axios, { type AxiosError } from 'axios'
 import { API_TIMEOUT_MS, API_URL } from '@/config'
+import { t } from '@/i18n'
 import { clearToken, getToken } from '@/service/session'
 
 const api = axios.create({
@@ -42,7 +43,7 @@ api.interceptors.response.use(
 
       // Évite boucle infinie
       if (window.location.pathname !== '/login') {
-        alert('Votre session a expiré. Veuillez vous reconnecter.')
+        alert(t('login.sessionExpired'))
         window.location.href = '/login'
       }
     }

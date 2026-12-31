@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { MAX_DAYS_AHEAD, MAX_GUESTS, MAX_NIGHTS, type TripCriteria } from '@/utils/search'
 import { addDays, today } from '@/utils/stay'
 
 /** `row` : champs côte à côte dans la barre ; sinon, champs encadrés l'un sous l'autre. */
 defineProps<{ row?: boolean }>()
+const { t } = useI18n()
 const draft = defineModel<TripCriteria>({ required: true })
 
 const minArrival = today()
@@ -26,17 +28,17 @@ watch(
 <template>
   <div class="fields" :class="{ row }">
     <label class="field destination">
-      Destination
+      {{ t('search.destination') }}
       <input
         v-model="draft.city"
         type="search"
         maxlength="100"
         autocomplete="off"
-        placeholder="Toutes les villes"
+        :placeholder="t('search.allCities')"
       />
     </label>
     <label class="field">
-      Arrivée
+      {{ t('stay.arrival') }}
       <input
         v-model="draft.from"
         type="date"
@@ -46,7 +48,7 @@ watch(
       />
     </label>
     <label class="field">
-      Départ
+      {{ t('stay.departure') }}
       <input
         v-model="draft.to"
         type="date"
@@ -56,10 +58,10 @@ watch(
       />
     </label>
     <label class="field guests">
-      Voyageurs
+      {{ t('search.guests') }}
       <select v-model.number="draft.guests">
         <option v-for="n in MAX_GUESTS" :key="n" :value="n">
-          {{ n === MAX_GUESTS ? `${n} et plus` : n }}
+          {{ n === MAX_GUESTS ? t('search.orMore', { n }) : n }}
         </option>
       </select>
     </label>

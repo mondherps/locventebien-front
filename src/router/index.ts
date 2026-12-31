@@ -9,6 +9,7 @@ import CreateListingFlowView from '@/views/host/CreateListingFlow.vue'
 import ListingDetailView from '@/views/ListingDetailView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
 import { isAuthenticated } from '@/service/authService'
+import { frenchOnlyPage } from '@/i18n'
 
 const routes = [
   {
@@ -17,12 +18,16 @@ const routes = [
     children: [
       { path: '', component: HomeView },
       { path: 'login', component: LoginView },
-      { path: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
+      {
+        path: 'dashboard',
+        component: DashboardView,
+        meta: { requiresAuth: true, frenchOnly: true },
+      },
       // ✅ UC-21 — CRÉER UNE ANNONCE
       {
         path: 'host/listings/new',
         component: CreateListingFlowView,
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, frenchOnly: true },
       },
       { path: 'listings/:id(\\d+)', component: ListingDetailView },
       { path: ':pathMatch(.*)*', component: NotFoundView },
@@ -49,6 +54,11 @@ router.beforeEach((to) => {
   if (requiresAuth && !isAuthenticated()) {
     return { path: '/login', query: { redirect: to.fullPath } }
   }
+})
+
+// Pages pas encore traduites : affichées en français, de gauche à droite
+router.afterEach((to) => {
+  frenchOnlyPage.value = to.meta.frenchOnly === true
 })
 
 export default router

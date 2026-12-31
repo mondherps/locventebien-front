@@ -6,7 +6,7 @@ Ce fichier guide Claude Code sur le front de LocVenteBien.
 
 Front de LocVenteBien, plateforme de location et de vente de logements inspirée d'Airbnb, pour la Tunisie
 (villes tunisiennes, prix en dinars affichés « DT » ; réglages dans `src/utils/market.ts`).
-Vue 3 + TypeScript + Vite, Vuetify 3, Tailwind CSS 3, Pinia, Vue Router, Axios, Leaflet (cartes).
+Vue 3 + TypeScript + Vite, Vuetify 3, Tailwind CSS 3, Pinia, Vue Router, vue-i18n, Axios, Leaflet (cartes).
 Le backend Spring Boot est dans le dépôt `locventebien` (API sous `/api`, JWT).
 
 ## Commandes
@@ -25,6 +25,7 @@ npm run build        # type-check (vue-tsc) + build de production
 - `src/components/` : `layout/` (navbar, footer), `home/` (recherche ; critères lus et écrits dans l'adresse par `src/utils/search.ts`) et `listing/` (étapes du parcours de création d'annonce).
 - `src/layouts/` : `DefaultLayout`.
 - `src/service/` : appels à l'API. `axios.ts` crée l'instance (URL, ajout du token JWT, gestion 401/403).
+- `src/i18n/` : langue affichée (`setLocale`, gardée dans `localStorage`) et textes français et arabes (vue-i18n).
 - `src/config.ts` : lit `VITE_API_URL` (obligatoire).
 - `src/router/index.ts` : routes et guard `beforeEach` (pages `meta.requiresAuth` et `/host/**` réservées aux connectés).
 - Le token JWT est stocké dans `localStorage` sous la clé `token`, lu et modifié uniquement via `src/service/session.ts` (`isLoggedIn` est réactif).
@@ -45,7 +46,13 @@ npm run build        # type-check (vue-tsc) + build de production
 - Tous les appels API passent par un fichier de `src/service/` (jamais d'`axios` direct dans un composant).
 - Les types des requêtes et réponses reprennent les noms des DTO du backend.
 - État partagé dans Pinia (`src/stores/`) uniquement s'il sert à plusieurs pages.
-- Textes affichés en français.
+- Deux langues, français (par défaut) et arabe : aucun texte affiché en dur. Le texte va dans `src/i18n/locales/fr.ts` et `ar.ts`
+  (mêmes clés, vérifiées par le type `Messages`), puis `t('cle')`. Phrases entières, jamais de morceaux collés ;
+  pluriels : 2 formes en français, 6 en arabe.
+- Une page pas encore traduite porte `meta: { frenchOnly: true }` (tableau de bord, création d'annonce) : elle reste en français.
+- L'arabe s'affiche de droite à gauche : `ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start` au lieu de `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left`.
+- Les textes des hôtes restent dans leur langue : les entourer de `<bdi>`.
+- Noms de villes : `src/utils/places.ts`. L'adresse du site et le serveur gardent le nom français (`?city=Sousse`).
 
 ### Sécurité
 - Aucun secret ni fichier `.env` commité : ce dépôt est **public**.
@@ -53,7 +60,7 @@ npm run build        # type-check (vue-tsc) + build de production
 
 ### Qualité
 - `npm run lint` et `npm run build` doivent passer avant tout commit.
-- Chaque écran est vérifié à trois largeurs : mobile (375 px), tablette (768 px), ordinateur (1280 px).
+- Chaque écran est vérifié à trois largeurs : mobile (375 px), tablette (768 px), ordinateur (1280 px), en français et en arabe.
 
 ### Dette connue
 - Vuetify définit aussi `px-4`, `mt-2`… en `!important` : une variante responsive Tailwind (`sm:px-10`) reste sans effet à côté. Écrire alors `px-[16px] sm:px-[40px]`.

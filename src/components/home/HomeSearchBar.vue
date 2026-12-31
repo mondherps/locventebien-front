@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import SearchFields from '@/components/home/SearchFields.vue'
+import { cityLabel } from '@/utils/places'
 import { datesLabel, guestsLabel, type SearchCriteria, type TripCriteria } from '@/utils/search'
 
 const props = defineProps<{ criteria: SearchCriteria; active: boolean }>()
 const emit = defineEmits<{ search: [trip: TripCriteria] }>()
 
+const { t } = useI18n()
 const toDraft = ({ city, from, to, guests }: TripCriteria): TripCriteria => ({
-  city,
+  city: cityLabel(city),
   from,
   to,
   guests,
@@ -29,18 +32,25 @@ watch(
     draft.value = toDraft(props.criteria)
   },
 )
+// Au changement de langue, la ville est traduite, sauf une saisie pas encore envoyée
+watch(
+  () => cityLabel(props.criteria.city),
+  (label, oldLabel) => {
+    if (draft.value.city === oldLabel) draft.value.city = label
+  },
+)
 // Fenêtre fermée sans chercher : on repart des critères affichés
 watch(dialog, (open) => {
   if (open) draft.value = toDraft(props.criteria)
 })
 
 const summaryTitle = computed(() =>
-  props.active ? props.criteria.city || 'Toutes les villes' : 'Où allez-vous ?',
+  props.active ? cityLabel(props.criteria.city) || t('search.allCities') : t('search.whereTo'),
 )
 const summaryText = computed(() => {
-  if (!props.active) return 'Destination, dates, voyageurs'
+  if (!props.active) return t('search.summaryHint')
   const { from, to, guests } = props.criteria
-  return [datesLabel(from, to), guestsLabel(guests)].join(', ')
+  return [datesLabel(from, to), guestsLabel(guests)].join(t('common.listSeparator'))
 })
 
 function submit() {
@@ -64,11 +74,11 @@ function submit() {
       height="48"
       class="flex-none normal-case tracking-normal"
     >
-      Rechercher
+      {{ t('home.search') }}
     </v-btn>
   </form>
 
-  <v-dialog v-model="dialog" fullscreen scrollable aria-label="Votre recherche">
+  <v-dialog v-model="dialog" fullscreen scrollable :aria-label="t('search.title')">
     <!-- Bouton déclaré ici : il retrouve le focus à la fermeture -->
     <template #activator="{ props: activator }">
       <button
@@ -87,14 +97,14 @@ function submit() {
         @submit.prevent="submit"
       >
         <div class="flex items-center justify-between gap-4">
-          <h2 class="m-0 text-2xl font-bold tracking-tight">Votre recherche</h2>
+          <h2 class="m-0 text-2xl font-bold tracking-tight">{{ t('search.title') }}</h2>
           <v-btn
             variant="text"
             color="primary"
             class="normal-case tracking-normal"
             @click="dialog = false"
           >
-            Fermer
+            {{ t('search.close') }}
           </v-btn>
         </div>
         <SearchFields v-model="draft" />
@@ -106,7 +116,7 @@ function submit() {
           height="52"
           class="normal-case tracking-normal"
         >
-          Rechercher
+          {{ t('home.search') }}
         </v-btn>
       </form>
     </div>
