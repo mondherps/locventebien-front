@@ -9,14 +9,11 @@ const emit = defineEmits<{ search: [city: string] }>()
 const { t } = useI18n()
 const destination = ref(cityLabel(props.city))
 
-// La ville peut changer sans passer par ce champ : retour arrière, « Voir toutes les annonces »,
-// changement de langue
-watch(
-  () => cityLabel(props.city),
-  (label) => {
-    destination.value = label
-  },
-)
+// La ville peut changer sans passer par ce champ : retour arrière, « Voir toutes les annonces ».
+// Au changement de langue, une saisie pas encore envoyée est gardée.
+watch([() => props.city, () => cityLabel(props.city)], ([city, label], [oldCity, oldLabel]) => {
+  if (city !== oldCity || destination.value === oldLabel) destination.value = label
+})
 </script>
 
 <template>

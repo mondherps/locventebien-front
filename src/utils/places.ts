@@ -59,7 +59,7 @@ const CITIES: Record<string, string> = {
   Hammamet: 'الحمامات',
   Hergla: 'هرقلة',
   'Houmt Souk': 'حومة السوق',
-  Kelibia: 'قليبية',
+  Kélibia: 'قليبية',
   Kerkennah: 'قرقنة',
   Korba: 'قربة',
   'Ksour Essef': 'قصور الساف',
@@ -79,16 +79,15 @@ const CITIES: Record<string, string> = {
   Zarzis: 'جرجيس',
 }
 
-const GOVERNORATE = /^gouvernorat (?:de |d['’])/i
+const GOVERNORATE = /^gouvernorat (?:de la |de l['’]|du |de |d['’])/i
 
-/** Ignore la casse, les accents, les tirets et les variantes d'écriture arabes (أ/ا, ة/ه, ى/ي, ال). */
+/** Ignore la casse, les accents, les espaces, les tirets et les variantes d'écriture arabes (أ/ا, ة/ه, ى/ي, ال). */
 function normalize(name: string): string {
   return name
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[-\s]+/g, ' ')
-    .trim()
+    .replace(/[-\s]+/g, '')
     .replace(/ة/g, 'ه')
     .replace(/ى/g, 'ي')
     .replace(/^ال/, '')
@@ -98,6 +97,7 @@ const byFrenchName = (names: Record<string, string>) =>
   new Map(Object.entries(names).map(([french, arabic]) => [normalize(french), arabic]))
 
 const arabicCities = byFrenchName(CITIES)
+arabicCities.set('kef', CITIES['Le Kef']!) // « Gouvernorat du Kef »
 const arabicCountries = byFrenchName(COUNTRIES)
 const citiesByArabicName = Object.entries(CITIES).map(([french, arabic]) => ({
   french,

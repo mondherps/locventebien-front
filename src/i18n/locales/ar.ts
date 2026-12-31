@@ -8,7 +8,7 @@ const ar: Messages = {
   common: {
     listSeparator: '، ',
     retry: 'إعادة المحاولة',
-    slowServer: 'جارٍ تشغيل الخادم، قد يستغرق ذلك دقيقتين…',
+    slowServer: 'جارٍ تشغيل الخادم، قد يستغرق ذلك حتى دقيقتين…',
     perNight: 'لليلة الواحدة',
     backHome: 'العودة إلى الصفحة الرئيسية',
   },
