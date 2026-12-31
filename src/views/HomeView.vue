@@ -22,6 +22,14 @@ const {
   loadMore,
 } = usePublicListings()
 
+// Lu par les lecteurs d'écran à chaque changement
+const status = computed(() => {
+  if (loading.value) return 'Chargement des annonces'
+  if (failed.value) return ''
+  const count = listings.value.length
+  return count > 1 ? `${count} annonces affichées` : `${count} annonce affichée`
+})
+
 // La ville est dans l'adresse (/?city=Lyon) : le lien se partage et le retour arrière fonctionne
 const city = computed(() => (typeof route.query.city === 'string' ? route.query.city.trim() : ''))
 
@@ -64,6 +72,8 @@ function search(value: string) {
       <h2 class="m-0 mb-5 text-2xl font-bold tracking-tight text-gray-900">
         {{ city ? `Logements à « ${city} »` : 'Dernières annonces' }}
       </h2>
+
+      <p class="sr-only" role="status">{{ status }}</p>
 
       <v-alert v-if="slowServer" type="info" variant="tonal" density="compact" class="mb-6">
         Réveil du serveur, cela peut prendre jusqu'à 2 minutes…

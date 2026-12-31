@@ -1,12 +1,18 @@
 <template>
-  <v-app-bar flat height="72" class="border-b border-gray-200 bg-white px-[8px] sm:px-[32px]">
-    <router-link to="/" class="text-xl font-bold tracking-tight text-primary no-underline">
+  <v-app-bar flat height="72" class="border-b border-gray-200 bg-white">
+    <router-link
+      to="/"
+      class="ml-[16px] text-xl font-bold tracking-tight text-primary no-underline sm:ml-[40px]"
+    >
       LocVenteBien
     </router-link>
 
     <v-spacer />
 
-    <nav class="flex items-center gap-1 sm:gap-4" aria-label="Menu principal">
+    <nav
+      class="mr-[16px] flex items-center gap-1 sm:mr-[40px] sm:gap-4"
+      aria-label="Menu principal"
+    >
       <v-btn
         v-if="!isLoggedIn"
         to="/login"

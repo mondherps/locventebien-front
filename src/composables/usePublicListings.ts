@@ -55,6 +55,7 @@ export function usePublicListings() {
   }
 
   async function loadMore() {
+    if (loadingMore.value) return
     const id = requestId
     loadingMore.value = true
     loadMoreFailed.value = false
