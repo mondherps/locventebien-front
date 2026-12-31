@@ -57,6 +57,19 @@ export interface PublicListingResponse {
   pricePerNight: number
   currency: string
   photoUrl: string | null
+  /** Prix du séjour cherché, ménage compris ; null sans dates */
+  totalPrice: number | null
+}
+
+export interface PublicListingsParams {
+  city?: string
+  from?: string
+  to?: string
+  guests?: number
+  minPrice?: number
+  maxPrice?: number
+  page?: number
+  size?: number
 }
 
 export interface SpecialPriceResponse {
@@ -117,7 +130,7 @@ export async function getMyListings(): Promise<ListingSummary[]> {
 
 /** Annonces publiées, visibles sans connexion, les plus récentes d'abord. */
 export async function getPublicListings(
-  params: { city?: string; page?: number; size?: number } = {},
+  params: PublicListingsParams = {},
 ): Promise<PageResponse<PublicListingResponse>> {
   const response = await api.get<PageResponse<PublicListingResponse>>('/api/listings', { params })
   return response.data

@@ -26,6 +26,10 @@ export function addDays(date: string, days: number): string {
   return Number.isNaN(time.getTime()) ? '' : time.toISOString().slice(0, 10)
 }
 
+export function countNights(arrival: string, departure: string): number {
+  return Math.round((Date.parse(departure) - Date.parse(arrival)) / DAY_MS)
+}
+
 // Calcul en centimes : 0,1 + 0,2 ne fait pas exactement 0,3
 const toCents = (amount: number) => Math.round(amount * 100)
 
@@ -47,7 +51,7 @@ export function computeStay(
 ): StayResult {
   if (arrival < today()) return { error: "La date d'arrivée est déjà passée." }
 
-  const nights = Math.round((Date.parse(departure) - Date.parse(arrival)) / DAY_MS)
+  const nights = countNights(arrival, departure)
   if (Number.isNaN(nights)) return { error: 'Ces dates ne sont pas valides.' }
   if (nights < 1) return { error: "Le départ doit être après l'arrivée." }
   if (listing.minNights && nights < listing.minNights) {
