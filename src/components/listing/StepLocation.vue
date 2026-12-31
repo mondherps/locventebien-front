@@ -2,6 +2,7 @@
 import { computed, ref, watch, onMounted } from 'vue'
 import LocationMap from './LocationMap.vue'
 import api from '@/service/axios'
+import { COUNTRIES, DEFAULT_LAT, DEFAULT_LNG } from '@/utils/market'
 
 const props = defineProps<{
   modelValue: {
@@ -38,8 +39,8 @@ const isValid = computed(() => {
 
 watch(isValid, (val) => emit('valid', val), { immediate: true })
 
-const lat = ref(props.modelValue.lat || 48.8566)
-const lng = ref(props.modelValue.lng || 2.3522)
+const lat = ref(props.modelValue.lat || DEFAULT_LAT)
+const lng = ref(props.modelValue.lng || DEFAULT_LNG)
 
 onMounted(() => {
   console.log('StepLocation mounted avec props.modelValue:', props.modelValue)
@@ -93,15 +94,6 @@ async function reverseGeocode(lat: number, lng: number) {
     console.error('Erreur de géocodage:', e)
   }
 }
-
-const countries = [
-  { code: 'FR', name: 'France' },
-  { code: 'DE', name: 'Allemagne' },
-  { code: 'IT', name: 'Italie' },
-  { code: 'ES', name: 'Espagne' },
-  { code: 'US', name: 'États-Unis' },
-  // ... (compléter avec la liste complète si besoin)
-]
 </script>
 
 <template>
@@ -120,7 +112,7 @@ const countries = [
         id="address"
         :value="props.modelValue.address"
         @input="updateField('address', ($event.target as HTMLInputElement).value)"
-        placeholder="Ex : 12 rue de Paris"
+        placeholder="Ex : 12 avenue Habib Bourguiba"
         class="w-full border rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
         autocomplete="off"
         required
@@ -193,7 +185,7 @@ const countries = [
         class="w-full border rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
       >
         <option value="">Sélectionner un pays</option>
-        <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
+        <option v-for="c in COUNTRIES" :key="c.code" :value="c.code">{{ c.name }}</option>
       </select>
     </div>
 

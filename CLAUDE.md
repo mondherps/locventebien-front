@@ -4,7 +4,8 @@ Ce fichier guide Claude Code sur le front de LocVenteBien.
 
 ## Présentation
 
-Front de LocVenteBien, plateforme de location et de vente de logements inspirée d'Airbnb.
+Front de LocVenteBien, plateforme de location et de vente de logements inspirée d'Airbnb, pour la Tunisie
+(villes tunisiennes, prix en dinars affichés « DT » ; réglages dans `src/utils/market.ts`).
 Vue 3 + TypeScript + Vite, Vuetify 3, Tailwind CSS 3, Pinia, Vue Router, Axios, Leaflet (cartes).
 Le backend Spring Boot est dans le dépôt `locventebien` (API sous `/api`, JWT).
 

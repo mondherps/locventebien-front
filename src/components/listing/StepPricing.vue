@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { getCurrencySymbol } from '@/utils/market'
 
 const props = defineProps<{
   modelValue: {
@@ -133,12 +134,6 @@ function getDisplayPrice(dateStr: string): number | null {
   if (special !== null) return special
   const base = props.modelValue.pricePerNight || 0
   return base > 0 ? base : null
-}
-
-function getCurrencyDisplay(): string {
-  if (props.modelValue.currency === 'EUR') return '€'
-  if (props.modelValue.currency === 'USD') return '$'
-  return props.modelValue.currency
 }
 
 function isPastDate(date: Date): boolean {
@@ -352,9 +347,9 @@ function applySpecialPrice() {
           @change="updateField('currency', ($event.target as HTMLSelectElement).value)"
           class="w-full border rounded-lg px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-black"
         >
+          <option value="TND">TND (DT)</option>
           <option value="EUR">EUR (€)</option>
           <option value="USD">USD ($)</option>
-          <option value="TND">TND (د.ت)</option>
         </select>
       </div>
 
@@ -466,7 +461,7 @@ function applySpecialPrice() {
                   v-if="getDisplayPrice(formatDate(day)) !== null"
                   class="text-[9px] sm:text-xs text-gray-500"
                 >
-                  {{ getCurrencyDisplay() }}
+                  {{ getCurrencySymbol(props.modelValue.currency) }}
                 </span>
               </div>
             </div>
@@ -484,13 +479,13 @@ function applySpecialPrice() {
       <div class="text-sm font-medium">Prévisualisation du prix total</div>
       <div class="text-sm text-gray-600">
         {{ totalPreview.nights }} nuit(s) × {{ props.modelValue.pricePerNight || 0 }}
-        {{ props.modelValue.currency }}
+        {{ getCurrencySymbol(props.modelValue.currency) }}
         <span v-if="(props.modelValue.cleaningFee || 0) > 0">
-          + {{ props.modelValue.cleaningFee }} {{ props.modelValue.currency }} de ménage
+          + {{ props.modelValue.cleaningFee }} {{ getCurrencySymbol(props.modelValue.currency) }} de ménage
         </span>
       </div>
       <div class="text-lg font-semibold">
-        Total estimé : {{ totalPreview.total }} {{ props.modelValue.currency }}
+        Total estimé : {{ totalPreview.total }} {{ getCurrencySymbol(props.modelValue.currency) }}
       </div>
       <div class="text-xs text-gray-500">
         Calculé sur le séjour minimum ({{ totalPreview.nights }} nuit(s)).

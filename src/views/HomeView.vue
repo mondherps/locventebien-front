@@ -32,7 +32,7 @@ const status = computed(() => {
   return count > 1 ? `${count} annonces affichées` : `${count} annonce affichée`
 })
 
-// La ville est dans l'adresse (/?city=Lyon) : le lien se partage et le retour arrière fonctionne
+// La ville est dans l'adresse (/?city=Sousse) : le lien se partage et le retour arrière fonctionne
 const city = computed(() => (typeof route.query.city === 'string' ? route.query.city.trim() : ''))
 
 watch(city, (value) => load(value), { immediate: true })
