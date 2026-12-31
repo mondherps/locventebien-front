@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import type { PublicListingResponse } from '@/service/listingService'
 import { formatPrice } from '@/utils/formatPrice'
 import { placeLabel } from '@/utils/places'
+import { countNights } from '@/utils/stay'
 
-const props = defineProps<{ listing: PublicListingResponse }>()
+const props = defineProps<{ listing: PublicListingResponse; from?: string; to?: string }>()
 const { t } = useI18n()
 
 // Une photo peut disparaître au redémarrage du serveur : on affiche alors un emplacement neutre
@@ -15,10 +16,24 @@ const guests = computed(() => {
   const count = props.listing.maxGuests
   return count ? t('capacity.guests', { n: count }, count) : ''
 })
+
+// Les dates cherchées sont déjà remplies sur la page de l'annonce
+const link = computed(() => ({
+  path: `/listings/${props.listing.id}`,
+  query: props.from && props.to ? { from: props.from, to: props.to } : {},
+}))
+
+const total = computed(() => {
+  const { totalPrice, currency } = props.listing
+  if (totalPrice == null || !props.from || !props.to) return ''
+  const nights = countNights(props.from, props.to)
+  const amount = formatPrice(totalPrice, currency)
+  return t('listing.totalForNights', { amount, n: nights }, nights)
+})
 </script>
 
 <template>
-  <router-link :to="`/listings/${listing.id}`" class="card block text-gray-900 no-underline">
+  <router-link :to="link" class="card block text-gray-900 no-underline">
     <div class="photo mb-3 overflow-hidden rounded-2xl bg-gray-100">
       <img
         v-if="listing.photoUrl && !photoFailed"
@@ -42,6 +57,7 @@ const guests = computed(() => {
       <strong class="font-bold">{{ formatPrice(listing.pricePerNight, listing.currency) }}</strong>
       {{ t('common.perNight') }}
     </p>
+    <p v-if="total" class="m-0 text-gray-600">{{ total }}</p>
   </router-link>
 </template>
 

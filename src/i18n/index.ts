@@ -17,7 +17,8 @@ export const i18n = createI18n({
   messages: { fr, ar },
   pluralRules: {
     // En français, le pluriel commence à 2 : « 1,5 salle de bain »
-    fr: (count) => (count >= 2 ? 1 : 0),
+    // Avec 3 formes, la première est pour 0 : « Aucun logement »
+    fr: (count, forms) => (forms === 3 ? Math.min(Math.floor(count), 2) : count >= 2 ? 1 : 0),
     ar: (count) => ARABIC_FORMS.indexOf(arabicPlural.select(count)),
   },
 })

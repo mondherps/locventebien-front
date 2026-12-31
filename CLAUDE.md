@@ -22,7 +22,7 @@ npm run build        # type-check (vue-tsc) + build de production
 ## Structure
 
 - `src/views/` : une page par route (`HomeView`, `ListingDetailView`, `NotFoundView`, `LoginView`, `DashboardView`, `host/CreateListingFlow`).
-- `src/components/` : `layout/` (navbar, footer) et `listing/` (étapes du parcours de création d'annonce).
+- `src/components/` : `layout/` (navbar, footer), `home/` (recherche ; critères lus et écrits dans l'adresse par `src/utils/search.ts`) et `listing/` (étapes du parcours de création d'annonce).
 - `src/layouts/` : `DefaultLayout`.
 - `src/service/` : appels à l'API. `axios.ts` crée l'instance (URL, ajout du token JWT, gestion 401/403).
 - `src/i18n/` : langue affichée (`setLocale`, gardée dans `localStorage`) et textes français et arabes (vue-i18n).

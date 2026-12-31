@@ -9,6 +9,7 @@ import StayPriceCard from '@/components/listing/StayPriceCard.vue'
 import { usePublicListing } from '@/composables/usePublicListing'
 import { formatNumber, formatPrice } from '@/utils/formatPrice'
 import { placeLabel } from '@/utils/places'
+import { readSearch } from '@/utils/search'
 import { computeStay } from '@/utils/stay'
 
 const { t, te } = useI18n()
@@ -23,8 +24,10 @@ const priceCard = ref<HTMLElement | null>(null)
 watch(
   id,
   (value) => {
-    arrival.value = ''
-    departure.value = ''
+    // Dates de la recherche d'où l'on vient (/listings/8?from=…&to=…)
+    const { from, to } = readSearch(route.query)
+    arrival.value = from
+    departure.value = to
     load(value)
   },
   { immediate: true },

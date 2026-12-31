@@ -2,7 +2,7 @@
 import type { PublicListingResponse } from '@/service/listingService'
 import ListingCard from '@/components/listing/ListingCard.vue'
 
-defineProps<{ listings: PublicListingResponse[]; loading: boolean }>()
+defineProps<{ listings: PublicListingResponse[]; loading: boolean; from?: string; to?: string }>()
 </script>
 
 <template>
@@ -15,7 +15,13 @@ defineProps<{ listings: PublicListingResponse[]; loading: boolean }>()
       </div>
     </template>
     <template v-else>
-      <ListingCard v-for="listing in listings" :key="listing.id" :listing="listing" />
+      <ListingCard
+        v-for="listing in listings"
+        :key="listing.id"
+        :listing="listing"
+        :from="from"
+        :to="to"
+      />
     </template>
   </div>
 </template>
