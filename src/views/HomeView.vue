@@ -5,8 +5,10 @@ import HomeSearchBar from '@/components/home/HomeSearchBar.vue'
 import ListingGrid from '@/components/listing/ListingGrid.vue'
 import { usePublicListings } from '@/composables/usePublicListings'
 
+// Mahdia (Tunisie), photo d'Amine Mayoufi, licence Pexels :
+// https://www.pexels.com/photo/clear-sky-over-town-on-shore-13131966/
 const HERO_PHOTO =
-  'https://images.unsplash.com/photo-1502673530728-f79b4cab31b1?auto=format&fit=crop&q=70'
+  'https://images.pexels.com/photos/13131966/pexels-photo-13131966.jpeg?auto=compress&cs=tinysrgb'
 
 const route = useRoute()
 const router = useRouter()
