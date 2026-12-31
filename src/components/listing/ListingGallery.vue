@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = defineProps<{ photos: string[]; title: string }>()
+const { t } = useI18n()
 
 // Une photo peut disparaître au redémarrage du serveur : on l'enlève de la galerie
 const failedPhotos = ref(new Set<string>())
@@ -15,11 +17,12 @@ const gridPhotos = computed(() => {
 
 const dialog = ref(false)
 const current = ref(0)
-const alt = (index: number) => `Photo ${index + 1} : ${props.title}`
+const alt = (index: number) => t('gallery.alt', { n: index + 1, title: props.title })
 
 function onSwipe(event: Event) {
   const strip = event.currentTarget as HTMLElement
-  current.value = Math.round(strip.scrollLeft / strip.clientWidth)
+  // De droite à gauche, scrollLeft est négatif
+  current.value = Math.round(Math.abs(strip.scrollLeft) / strip.clientWidth)
 }
 </script>
 
@@ -53,10 +56,12 @@ function onSwipe(event: Event) {
       </div>
       <span
         v-if="visiblePhotos.length > 1"
-        class="counter pointer-events-none absolute bottom-4 right-4 rounded-full px-3 py-1 text-sm font-semibold text-white"
+        class="counter pointer-events-none absolute bottom-4 end-4 rounded-full px-3 py-1 text-sm font-semibold text-white"
         aria-hidden="true"
       >
-        {{ Math.min(current + 1, visiblePhotos.length) }} / {{ visiblePhotos.length }}
+        <bdi dir="ltr">
+          {{ Math.min(current + 1, visiblePhotos.length) }} / {{ visiblePhotos.length }}
+        </bdi>
       </span>
     </div>
 
@@ -83,14 +88,14 @@ function onSwipe(event: Event) {
         v-if="visiblePhotos.length > 1"
         rounded="pill"
         color="white"
-        class="!absolute bottom-5 right-5 normal-case tracking-normal"
+        class="!absolute bottom-5 end-5 normal-case tracking-normal"
         @click="dialog = true"
       >
-        Voir les {{ visiblePhotos.length }} photos
+        {{ t('gallery.showAll', { n: visiblePhotos.length }, visiblePhotos.length) }}
       </v-btn>
     </div>
 
-    <v-dialog v-model="dialog" fullscreen scrollable aria-label="Photos du logement">
+    <v-dialog v-model="dialog" fullscreen scrollable :aria-label="t('gallery.label')">
       <div class="h-full overflow-y-auto bg-white">
         <div class="sticky top-0 z-10 bg-white p-3">
           <v-btn
@@ -100,7 +105,7 @@ function onSwipe(event: Event) {
             class="normal-case tracking-normal"
             @click="dialog = false"
           >
-            Fermer les photos
+            {{ t('gallery.close') }}
           </v-btn>
         </div>
         <div class="mx-auto box-border flex max-w-[860px] flex-col gap-4 p-4">

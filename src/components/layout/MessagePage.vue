@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 defineProps<{ title: string; message: string }>()
+const { t } = useI18n()
 </script>
 
 <template>
@@ -14,7 +17,7 @@ defineProps<{ title: string; message: string }>()
       size="large"
       class="normal-case tracking-normal"
     >
-      Retour à l'accueil
+      {{ t('common.backHome') }}
     </v-btn>
   </section>
 </template>

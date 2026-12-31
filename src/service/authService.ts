@@ -27,13 +27,13 @@ export const login = async (email: string, password: string): Promise<void> => {
 }
 
 /**
- * Message à afficher quand la connexion échoue
+ * Clé du message à afficher quand la connexion échoue : le texte suit ainsi la langue choisie
  */
-export function loginErrorMessage(error: unknown): string {
+export function loginErrorKey(error: unknown): string {
   if (isAxiosError(error)) {
     const status = error.response?.status
 
-    if (status === 400 || status === 401) return 'Email ou mot de passe incorrect.'
+    if (status === 400 || status === 401) return 'login.badCredentials'
 
     if (
       !error.response ||
@@ -43,11 +43,11 @@ export function loginErrorMessage(error: unknown): string {
       status === 503 ||
       status === 504
     ) {
-      return 'Serveur indisponible pour le moment. Réessayez dans un instant.'
+      return 'login.serverDown'
     }
   }
 
-  return 'Connexion impossible. Réessayez.'
+  return 'login.failed'
 }
 
 /**

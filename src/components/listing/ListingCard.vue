@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import type { PublicListingResponse } from '@/service/listingService'
 import { formatPrice } from '@/utils/formatPrice'
+import { placeLabel } from '@/utils/places'
 
 const props = defineProps<{ listing: PublicListingResponse }>()
+const { t } = useI18n()
 
 // Une photo peut disparaître au redémarrage du serveur : on affiche alors un emplacement neutre
 const photoFailed = ref(false)
 
 const guests = computed(() => {
   const count = props.listing.maxGuests
-  if (!count) return ''
-  return count > 1 ? `${count} voyageurs` : '1 voyageur'
+  return count ? t('capacity.guests', { n: count }, count) : ''
 })
 </script>
 
@@ -31,12 +33,14 @@ const guests = computed(() => {
         <v-icon icon="mdi-home-outline" size="48" />
       </div>
     </div>
-    <h3 class="m-0 text-base font-semibold">{{ listing.city }}, {{ listing.country }}</h3>
-    <p class="m-0 line-clamp-1 text-gray-600">{{ listing.title }}</p>
+    <h3 class="m-0 text-base font-semibold">{{ placeLabel(listing) }}</h3>
+    <p class="m-0 line-clamp-1 text-gray-600">
+      <bdi>{{ listing.title }}</bdi>
+    </p>
     <p v-if="guests" class="m-0 text-gray-600">{{ guests }}</p>
     <p class="m-0 mt-1">
       <strong class="font-bold">{{ formatPrice(listing.pricePerNight, listing.currency) }}</strong>
-      par nuit
+      {{ t('common.perNight') }}
     </p>
   </router-link>
 </template>

@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { cityLabel, toFrenchCity } from '@/utils/places'
 
 const props = defineProps<{ city: string }>()
 const emit = defineEmits<{ search: [city: string] }>()
 
-const destination = ref(props.city)
+const { t } = useI18n()
+const destination = ref(cityLabel(props.city))
 
-// La ville peut changer sans passer par ce champ : retour arrière, « Voir toutes les annonces »
+// La ville peut changer sans passer par ce champ : retour arrière, « Voir toutes les annonces »,
+// changement de langue
 watch(
-  () => props.city,
-  (city) => {
-    destination.value = city
+  () => cityLabel(props.city),
+  (label) => {
+    destination.value = label
   },
 )
 </script>
@@ -18,16 +22,16 @@ watch(
 <template>
   <form
     role="search"
-    class="box-border flex w-full max-w-[620px] items-center gap-2 rounded-full bg-white py-2 pl-7 pr-2 shadow-lg"
-    @submit.prevent="emit('search', destination.trim())"
+    class="box-border flex w-full max-w-[620px] items-center gap-2 rounded-full bg-white py-2 pe-2 ps-7 shadow-lg"
+    @submit.prevent="emit('search', toFrenchCity(destination))"
   >
-    <label class="flex min-w-0 flex-1 flex-col text-left text-[13px] font-semibold text-gray-900">
-      Destination
+    <label class="flex min-w-0 flex-1 flex-col text-start text-[13px] font-semibold text-gray-900">
+      {{ t('home.destination') }}
       <input
         v-model="destination"
         type="search"
         maxlength="100"
-        placeholder="Tunis, Sousse, Chebba…"
+        :placeholder="t('home.destinationPlaceholder')"
         class="destination w-full border-0 bg-transparent p-0 text-base font-normal text-gray-900"
       />
     </label>
@@ -39,7 +43,7 @@ watch(
       height="48"
       class="normal-case tracking-normal"
     >
-      Rechercher
+      {{ t('home.search') }}
     </v-btn>
   </form>
 </template>

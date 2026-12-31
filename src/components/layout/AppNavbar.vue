@@ -2,7 +2,7 @@
   <v-app-bar flat height="72" class="border-b border-gray-200 bg-white">
     <router-link
       to="/"
-      class="ml-[16px] text-xl font-bold tracking-tight text-primary no-underline sm:ml-[40px]"
+      class="ms-[16px] text-xl max-[359px]:text-base font-bold tracking-tight text-primary no-underline sm:ms-[40px]"
     >
       LocVenteBien
     </router-link>
@@ -10,9 +10,10 @@
     <v-spacer />
 
     <nav
-      class="mr-[16px] flex items-center gap-1 sm:mr-[40px] sm:gap-4"
-      aria-label="Menu principal"
+      class="me-[16px] flex items-center gap-1 sm:me-[40px] sm:gap-4"
+      :aria-label="t('nav.label')"
     >
+      <LanguageSwitch v-if="!frenchOnlyPage" />
       <v-btn
         v-if="!isLoggedIn"
         to="/login"
@@ -20,7 +21,7 @@
         rounded="pill"
         class="login-button normal-case tracking-normal"
       >
-        Se connecter
+        {{ t('nav.login') }}
       </v-btn>
 
       <template v-else>
@@ -29,10 +30,10 @@
           to="/dashboard"
           variant="text"
           class="normal-case tracking-normal"
-          aria-label="Tableau de bord"
+          :aria-label="t('nav.dashboard')"
         >
           <v-icon icon="mdi-view-dashboard-outline" class="sm:!hidden" />
-          <span class="hidden sm:inline">Tableau de bord</span>
+          <span class="hidden sm:inline">{{ t('nav.dashboard') }}</span>
         </v-btn>
 
         <v-btn
@@ -40,11 +41,11 @@
           variant="flat"
           rounded="pill"
           class="normal-case tracking-normal"
-          aria-label="Se déconnecter"
+          :aria-label="t('nav.logout')"
           @click="handleLogout"
         >
           <v-icon icon="mdi-logout" class="sm:!hidden" />
-          <span class="hidden sm:inline">Se déconnecter</span>
+          <span class="hidden sm:inline">{{ t('nav.logout') }}</span>
         </v-btn>
       </template>
     </nav>
@@ -52,10 +53,14 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import LanguageSwitch from '@/components/layout/LanguageSwitch.vue'
+import { frenchOnlyPage } from '@/i18n'
 import { logout } from '@/service/authService'
 import { isLoggedIn } from '@/service/session'
 
+const { t } = useI18n()
 const router = useRouter()
 
 function handleLogout() {
