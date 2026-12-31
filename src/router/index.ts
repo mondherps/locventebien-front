@@ -24,7 +24,6 @@ const routes = [
         component: CreateListingFlowView,
         meta: { requiresAuth: true },
       },
-      // Fiche provisoire, remplacée par UC-03
       { path: 'listings/:id(\\d+)', component: ListingDetailView },
       { path: ':pathMatch(.*)*', component: NotFoundView },
     ],

@@ -59,6 +59,34 @@ export interface PublicListingResponse {
   photoUrl: string | null
 }
 
+export interface SpecialPriceResponse {
+  date: string
+  price: number
+}
+
+export interface PublicListingDetailResponse {
+  id: number
+  title: string
+  description: string
+  city: string
+  state: string | null
+  country: string
+  type: string
+  maxGuests: number | null
+  bedrooms: number | null
+  beds: number | null
+  bathrooms: number | null
+  pricePerNight: number
+  cleaningFee: number | null
+  currency: string
+  minNights: number | null
+  maxNights: number | null
+  photos: string[]
+  amenities: string[]
+  unavailableDates: string[]
+  specialPrices: SpecialPriceResponse[]
+}
+
 export interface PageResponse<T> {
   content: T[]
   page: number
@@ -92,6 +120,12 @@ export async function getPublicListings(
   params: { city?: string; page?: number; size?: number } = {},
 ): Promise<PageResponse<PublicListingResponse>> {
   const response = await api.get<PageResponse<PublicListingResponse>>('/api/listings', { params })
+  return response.data
+}
+
+/** Fiche d'une annonce publiée, visible sans connexion. */
+export async function getPublicListing(id: string): Promise<PublicListingDetailResponse> {
+  const response = await api.get<PublicListingDetailResponse>(`/api/listings/${id}`)
   return response.data
 }
 

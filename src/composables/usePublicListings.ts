@@ -1,15 +1,15 @@
 import { onScopeDispose, ref } from 'vue'
+import { useSlowServer } from '@/composables/useSlowServer'
 import { getPublicListings, type PublicListingResponse } from '@/service/listingService'
 
 const PAGE_SIZE = 20
-const SLOW_SERVER_DELAY_MS = 3000
 
 /** Liste paginée des annonces publiques, avec les états de chargement de la page d'accueil. */
 export function usePublicListings() {
   const listings = ref<PublicListingResponse[]>([])
   const loading = ref(false)
   const loadingMore = ref(false)
-  const slowServer = ref(false)
+  const { slowServer, startWaiting, stopWaiting } = useSlowServer()
   const failed = ref(false)
   const loadMoreFailed = ref(false)
   const hasMore = ref(false)
@@ -18,7 +18,6 @@ export function usePublicListings() {
   let nextPage = 0
   // Numéro de la dernière recherche : une réponse plus ancienne, arrivée en retard, est ignorée
   let requestId = 0
-  let slowServerTimer: ReturnType<typeof setTimeout> | undefined
 
   function fetchPage(page: number) {
     return getPublicListings({ city: currentCity || undefined, page, size: PAGE_SIZE })
@@ -32,11 +31,7 @@ export function usePublicListings() {
     failed.value = false
     loadMoreFailed.value = false
     hasMore.value = false
-    slowServer.value = false
-    clearTimeout(slowServerTimer)
-    slowServerTimer = setTimeout(() => {
-      slowServer.value = true
-    }, SLOW_SERVER_DELAY_MS)
+    startWaiting()
 
     try {
       const result = await fetchPage(0)
@@ -49,8 +44,7 @@ export function usePublicListings() {
       listings.value = []
       failed.value = true
     }
-    clearTimeout(slowServerTimer)
-    slowServer.value = false
+    stopWaiting()
     loading.value = false
   }
 
@@ -77,7 +71,6 @@ export function usePublicListings() {
 
   onScopeDispose(() => {
     requestId += 1
-    clearTimeout(slowServerTimer)
   })
 
   return {
