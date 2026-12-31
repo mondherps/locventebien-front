@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { getAmenityLabel } from '@/utils/amenities'
 
 const props = defineProps<{
   modelValue: {
@@ -66,77 +67,6 @@ const getCurrencySymbol = (code: string) => {
     TND: 'TND',
   }
   return symbols[code] || code
-}
-
-const getAmenityLabel = (amenity: string): string => {
-  const normalizedAmenity = String(amenity || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '_')
-
-  const labels: Record<string, string> = {
-    // Équipements préférés des voyageurs
-    wifi: 'Wi-Fi',
-    tv: 'Télévision',
-    kitchen: 'Cuisine',
-    washing_machine: 'Lave-linge',
-    free_parking: 'Parking gratuit sur place',
-    paid_parking: 'Parking payant sur place',
-    air_conditioning: 'Climatisation',
-    workspace: 'Espace de travail dédié',
-
-    // Équipements hors du commun
-    pool: 'Piscine',
-    hot_tub: 'Jacuzzi',
-    patio: 'Patio',
-    bbq: 'Barbecue',
-    outdoor_dining: 'Espace repas en plein air',
-    fire_pit: 'Brasero',
-    pool_table: 'Billard',
-    fireplace: 'Cheminée',
-    piano: 'Piano',
-    gym: 'Appareils de fitness',
-    lake_access: 'Accès au lac',
-    beach_access: 'Accès à la plage',
-    ski_in_out: 'Accessible à skis',
-    outdoor_shower: 'Douche extérieure',
-
-    // Équipements de sécurité
-    smoke_alarm: 'Détecteur de fumée',
-    first_aid: 'Kit de premiers secours',
-    fire_extinguisher: 'Extincteur',
-    carbon_monoxide: 'Détecteur de monoxyde de carbone',
-
-    // Compatibilité anciens IDs
-    washer: 'Lave-linge',
-    dryer: 'Sèche-linge',
-    heating: 'Chauffage',
-    parking: 'Parking gratuit',
-    carbon_monoxide_alarm: 'Détecteur de monoxyde de carbone',
-    first_aid_kit: 'Kit de premiers secours',
-    iron: 'Fer à repasser',
-    hair_dryer: 'Sèche-cheveux',
-    essentials: 'Produits de base',
-    shampoo: 'Shampoing',
-    hangers: 'Cintres',
-    bed_linens: 'Draps',
-    extra_pillows: 'Oreillers supplémentaires',
-    ethernet: 'Connexion Ethernet',
-    laptop_workspace: 'Espace de travail pour ordinateur',
-    private_entrance: 'Entrée privée',
-    lock_on_bedroom: 'Verrou sur la chambre',
-    pets_allowed: 'Animaux acceptés',
-    smoking_allowed: 'Fumeurs acceptés',
-    events_allowed: 'Événements autorisés',
-    long_term_stays: 'Séjours longue durée',
-  }
-
-  if (labels[normalizedAmenity]) return labels[normalizedAmenity]
-
-  return normalizedAmenity
-    .split('_')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
 }
 
 function handlePublish() {

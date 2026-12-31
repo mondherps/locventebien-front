@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Police du site (les composants Vuetify en héritent) */
-.v-application {
+/* Police du site (les composants Vuetify en héritent, fenêtres superposées comprises) */
+.v-application,
+.v-overlay-container {
   font-family: 'Figtree Variable', system-ui, sans-serif;
 }
