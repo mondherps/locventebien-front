@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getMe } from '../service/userService'
 import { getMyListings, type ListingSummary } from '../service/listingService'
+import { formatPrice } from '@/utils/formatPrice'
 
 const user = ref<unknown>(null)
 const route = useRoute()
@@ -16,15 +17,6 @@ const publishedListingId = computed(() => {
   const raw = route.query.listingId
   return typeof raw === 'string' ? raw : ''
 })
-
-function formatPrice(value: number, currency: string) {
-  const normalizedValue = Number(value || 0)
-  return new Intl.NumberFormat('fr-FR', {
-    style: 'currency',
-    currency: currency || 'EUR',
-    maximumFractionDigits: 0,
-  }).format(normalizedValue)
-}
 
 async function loadListings() {
   isLoadingListings.value = true

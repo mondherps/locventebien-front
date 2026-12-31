@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import api from '@/service/axios'
+import { clearToken, isLoggedIn, setToken } from '@/service/session'
 
 export interface LoginResponse {
   token: string
@@ -22,7 +23,7 @@ export const login = async (email: string, password: string): Promise<void> => {
     throw new Error('Token non reçu')
   }
 
-  localStorage.setItem('token', token)
+  setToken(token)
 }
 
 /**
@@ -54,12 +55,12 @@ export function loginErrorMessage(error: unknown): string {
  * → supprime le token
  */
 export const logout = (): void => {
-  localStorage.removeItem('token')
+  clearToken()
 }
 
 /**
  * Vérifie si l'utilisateur est connecté
  */
 export const isAuthenticated = (): boolean => {
-  return !!localStorage.getItem('token')
+  return isLoggedIn.value
 }

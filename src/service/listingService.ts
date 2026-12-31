@@ -47,6 +47,26 @@ export interface ListingSummary {
   createdAt: string
 }
 
+export interface PublicListingResponse {
+  id: number
+  title: string
+  city: string
+  country: string
+  type: string
+  maxGuests: number | null
+  pricePerNight: number
+  currency: string
+  photoUrl: string | null
+}
+
+export interface PageResponse<T> {
+  content: T[]
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
 export interface UploadImageResponse {
   url: string
 }
@@ -64,6 +84,14 @@ export function createListing(data: CreateListingData) {
 
 export async function getMyListings(): Promise<ListingSummary[]> {
   const response = await api.get<ListingSummary[]>('/api/listings/mine')
+  return response.data
+}
+
+/** Annonces publiées, visibles sans connexion, les plus récentes d'abord. */
+export async function getPublicListings(
+  params: { city?: string; page?: number; size?: number } = {},
+): Promise<PageResponse<PublicListingResponse>> {
+  const response = await api.get<PageResponse<PublicListingResponse>>('/api/listings', { params })
   return response.data
 }
 

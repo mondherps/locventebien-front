@@ -6,6 +6,8 @@ import LoginView from '@/views/LoginView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 //import CreateListingView from '@/views/host/CreateListingView.vue'
 import CreateListingFlowView from '@/views/host/CreateListingFlow.vue'
+import ListingDetailView from '@/views/ListingDetailView.vue'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { isAuthenticated } from '@/service/authService'
 
 const routes = [
@@ -22,6 +24,9 @@ const routes = [
         component: CreateListingFlowView,
         meta: { requiresAuth: true },
       },
+      // Fiche provisoire, remplacée par UC-03
+      { path: 'listings/:id(\\d+)', component: ListingDetailView },
+      { path: ':pathMatch(.*)*', component: NotFoundView },
     ],
   },
 ]

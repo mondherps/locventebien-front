@@ -1,5 +1,6 @@
 import axios, { type AxiosError } from 'axios'
 import { API_TIMEOUT_MS, API_URL } from '@/config'
+import { clearToken, getToken } from '@/service/session'
 
 const api = axios.create({
   baseURL: API_URL,
@@ -15,7 +16,7 @@ const api = axios.create({
  */
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token')
+    const token = getToken()
 
     if (token && config.headers) {
       config.headers.Authorization = `Bearer ${token}`
@@ -36,7 +37,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       // Token expiré / invalide
       console.log('Token expiré ou invalide, redirection vers login')
-      localStorage.removeItem('token')
+      clearToken()
       localStorage.removeItem('user')
 
       // Évite boucle infinie

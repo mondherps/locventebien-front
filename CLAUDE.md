@@ -20,13 +20,13 @@ npm run build        # type-check (vue-tsc) + build de production
 
 ## Structure
 
-- `src/views/` : une page par route (`HomeView`, `LoginView`, `DashboardView`, `host/CreateListingFlow`).
+- `src/views/` : une page par route (`HomeView`, `ListingDetailView` (provisoire, UC-03), `NotFoundView`, `LoginView`, `DashboardView`, `host/CreateListingFlow`).
 - `src/components/` : `layout/` (navbar, footer) et `listing/` (étapes du parcours de création d'annonce).
 - `src/layouts/` : `DefaultLayout`.
 - `src/service/` : appels à l'API. `axios.ts` crée l'instance (URL, ajout du token JWT, gestion 401/403).
 - `src/config.ts` : lit `VITE_API_URL` (obligatoire).
 - `src/router/index.ts` : routes et guard `beforeEach` (pages `meta.requiresAuth` et `/host/**` réservées aux connectés).
-- Le token JWT est stocké dans `localStorage` sous la clé `token`.
+- Le token JWT est stocké dans `localStorage` sous la clé `token`, lu et modifié uniquement via `src/service/session.ts` (`isLoggedIn` est réactif).
 
 ## Règles du projet (à respecter pour tout nouveau code)
 
@@ -55,6 +55,7 @@ npm run build        # type-check (vue-tsc) + build de production
 - Chaque écran est vérifié à trois largeurs : mobile (375 px), tablette (768 px), ordinateur (1280 px).
 
 ### Dette connue
+- Vuetify définit aussi `px-4`, `mt-2`… en `!important` : une variante responsive Tailwind (`sm:px-10`) reste sans effet à côté. Écrire alors `px-[16px] sm:px-[40px]`.
 - Étapes en double dans `components/listing/` (`StepLocation`, `StepLocationFloat`, `StepLocationSearch` ; `StepPrix` et `StepPricing`) : à fusionner.
 - Tailwind v3 : migration vers v4 à prévoir plus tard.
 
