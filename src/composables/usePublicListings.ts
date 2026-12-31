@@ -1,6 +1,10 @@
 import { onScopeDispose, ref } from 'vue'
 import { useSlowServer } from '@/composables/useSlowServer'
-import { getPublicListings, type PublicListingResponse } from '@/service/listingService'
+import {
+  getPublicListings,
+  type PublicListingResponse,
+  type PublicListingsParams,
+} from '@/service/listingService'
 
 const PAGE_SIZE = 20
 
@@ -14,18 +18,20 @@ export function usePublicListings() {
   const loadMoreFailed = ref(false)
   const hasMore = ref(false)
 
-  let currentCity = ''
+  const total = ref(0)
+
+  let currentParams: PublicListingsParams = {}
   let nextPage = 0
   // Numéro de la dernière recherche : une réponse plus ancienne, arrivée en retard, est ignorée
   let requestId = 0
 
   function fetchPage(page: number) {
-    return getPublicListings({ city: currentCity || undefined, page, size: PAGE_SIZE })
+    return getPublicListings({ ...currentParams, page, size: PAGE_SIZE })
   }
 
-  async function load(city: string) {
+  async function load(params: PublicListingsParams) {
     const id = ++requestId
-    currentCity = city
+    currentParams = params
     loading.value = true
     loadingMore.value = false
     failed.value = false
@@ -37,6 +43,7 @@ export function usePublicListings() {
       const result = await fetchPage(0)
       if (id !== requestId) return
       listings.value = result.content
+      total.value = result.totalElements
       nextPage = 1
       hasMore.value = nextPage < result.totalPages
     } catch {
@@ -75,6 +82,7 @@ export function usePublicListings() {
 
   return {
     listings,
+    total,
     loading,
     loadingMore,
     slowServer,

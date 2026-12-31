@@ -7,6 +7,7 @@ import ListingGallery from '@/components/listing/ListingGallery.vue'
 import StayPriceCard from '@/components/listing/StayPriceCard.vue'
 import { usePublicListing } from '@/composables/usePublicListing'
 import { formatPrice } from '@/utils/formatPrice'
+import { readSearch } from '@/utils/search'
 import { computeStay } from '@/utils/stay'
 
 const TYPES: Record<string, string> = {
@@ -26,8 +27,10 @@ const priceCard = ref<HTMLElement | null>(null)
 watch(
   id,
   (value) => {
-    arrival.value = ''
-    departure.value = ''
+    // Dates de la recherche d'où l'on vient (/listings/8?from=…&to=…)
+    const { from, to } = readSearch(route.query)
+    arrival.value = from
+    departure.value = to
     load(value)
   },
   { immediate: true },
