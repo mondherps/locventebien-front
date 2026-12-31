@@ -4,6 +4,7 @@ import App from './App.vue'
 import router from './router'
 import { vuetify } from './plugins/vuetify'
 import { wakeUpServer } from './service/healthService'
+import '@fontsource-variable/figtree'
 import './assets/main.css' // continet les tailwind.css
 import 'leaflet/dist/leaflet.css' // Feuille de style Leaflet
 
